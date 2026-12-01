@@ -39,7 +39,7 @@ public class PesquisaVooFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
 
-        //  Pega em fragment_lista_voos.xml e transforma-o numa View
+        //  Pega em fragment_pesquisa_voos.xml e transforma-o numa View
         binding = FragmentPesquisaVooBinding.inflate(inflater, container,  false);
 
 
