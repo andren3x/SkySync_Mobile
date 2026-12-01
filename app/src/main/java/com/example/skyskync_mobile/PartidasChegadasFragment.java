@@ -29,29 +29,18 @@ public class PartidasChegadasFragment extends Fragment {
         // Required empty public constructor
     }
 
-    //Cria um PartidasChegadasFragment
-    public static PartidasChegadasFragment newInstance() {
-        PartidasChegadasFragment fragment = new PartidasChegadasFragment();
-        return fragment;
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-    }
-
     //Constrói o ecrã do Fragment a partir do XML
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
        binding = FragmentPartidasChegadasBinding.inflate(inflater, container, false);
-       configurarLista();
+       configurarRecyclerView();
        configurarBotoes();
        return binding.getRoot();
     }
 
     //Função/Method criado para preparar a lista
-    private void configurarLista()
+    private void configurarRecyclerView()
     {
         //Configurar os itens para lista vertical
         binding.rvPartidasChegadas.setLayoutManager(new LinearLayoutManager(requireContext()));
