@@ -119,6 +119,7 @@ public class MenuMainActivity extends AppCompatActivity {
             Toast.makeText(this, "Menu Partidas Chegadas", Toast.LENGTH_SHORT).show();
         } else if (id == R.id.navBilhetes){
             binding.toolbar.setTitle(menuItem.getTitle());
+            carregarFragmento(new BilheteFragment());
             Toast.makeText(this, "Menu Bilhetes", Toast.LENGTH_SHORT).show();
         }
 
