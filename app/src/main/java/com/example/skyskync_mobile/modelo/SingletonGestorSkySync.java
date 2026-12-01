@@ -2,6 +2,8 @@ package com.example.skyskync_mobile.modelo;
 
 import java.util.ArrayList;
 
+
+// O Singleton retem toda a informação
 public class SingletonGestorSkySync {
 
     // 1. Atributos

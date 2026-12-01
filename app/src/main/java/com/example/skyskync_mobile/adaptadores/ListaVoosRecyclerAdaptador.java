@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 
-// tranforma
+// O Adaptador enche a lista, linha a linha
 public class ListaVoosRecyclerAdaptador extends RecyclerView.Adapter<ListaVoosRecyclerAdaptador.ItemViewHolder> {
 
     private ArrayList<Voo> voos;
