@@ -46,7 +46,7 @@ public class MenuMainActivity extends AppCompatActivity {
         carregarCabecalho();
 
         // Ao abrir a app, mostra logo a pesquisa de voos
-        //carregarFragmentoInicial();
+        carregarFragmentoInicial();
 
         // Cick dos fragmentos
         binding.navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
@@ -106,6 +106,7 @@ public class MenuMainActivity extends AppCompatActivity {
 
         if (id == R.id.navPerfil) {
             binding.toolbar.setTitle(menuItem.getTitle());
+            carregarFragmento(new PerfilFragment());
             Toast.makeText(this, "Menu Perfil", Toast.LENGTH_SHORT).show();
 
         } else if (id == R.id.navPesquisa){
