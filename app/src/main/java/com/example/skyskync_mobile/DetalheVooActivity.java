@@ -52,6 +52,20 @@ public class DetalheVooActivity extends AppCompatActivity {
         binding.tvChegada.setText(voo.getHora_chegada());
 
         binding.tvEstado.setText(voo.getEstado());
+        binding.tvPorta.setText(voo.getPorta_embarque());
+        binding.tvPreco.setText(voo.getPreco_base() + "");
+        binding.tvAviao.setText(voo.getAviao_id());
+
+        binding.tvPercursoOrigem.setText(voo.getOrigem());
+        binding.tvPercursoOrigemHora.setText(voo.getHora_partida());
+        binding.tvPercursoEscala.setText("1º Escala + Madrid ");
+        // Escala de exemplo (mais tarde vem da API)
+        binding.tvPercursoEscalaHora.setText("Chegada 13:05 · Partida 14:20");
+        binding.tvPercursoDestino.setText(voo.getDestino());
+        binding.tvPercursoOrigemHora.setText("Chegada " + voo.getHora_chegada() +"");
+
+
+
 
 
 
