@@ -80,7 +80,7 @@ public class PartidasChegadasAdaptador extends RecyclerView.Adapter<PartidasCheg
             this.binding = binding;
         }
 
- 
+
         public void bind(Voo voo, boolean modoPartidas, OnVooClickListener listener) {
             //As substring são para uma questão de apresentação
             if (modoPartidas) {
