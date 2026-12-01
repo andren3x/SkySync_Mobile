@@ -21,7 +21,7 @@ public class ListaVoosRecyclerAdaptador extends RecyclerView.Adapter<ListaVoosRe
 
 
 
-    // 1º - Interface: quem quiser saber do clique num voo implem   enta este método.
+    // 1º - Interface: quem quiser saber do clique num voo implementa este metodo.
     // O adaptador só avisa; quem decide a ação é a Activity.
     public interface OnVooClickListener {
         void onVooClick(Voo v);

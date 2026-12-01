@@ -45,6 +45,9 @@ public class MenuMainActivity extends AppCompatActivity {
         carregarToolbar();
         carregarCabecalho();
 
+        // Ao abrir a app, mostra logo a pesquisa de voos
+        //carregarFragmentoInicial();
+
         // Cick dos fragmentos
         binding.navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
             @Override
@@ -82,6 +85,17 @@ public class MenuMainActivity extends AppCompatActivity {
             }
         }
     }
+
+    // Para carregar o primeiro fragmento a aparecer
+    private void carregarFragmentoInicial() {
+
+        // Primeiro seleciona o item + alterar o titulo da tool bar + carregar fragmento (PesquisaVooFragment)
+        carregarFragmento(new PesquisaVooFragment());
+        binding.navigationView.setCheckedItem(R.id.navPesquisa);
+        MenuItem item = binding.navigationView.getMenu().findItem(R.id.navPesquisa);
+        getSupportActionBar().setTitle(item.getTitle());
+    }
+
 
 
     // Click no fragmento e o seu carregamento
