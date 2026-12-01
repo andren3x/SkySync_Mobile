@@ -115,7 +115,8 @@ public class MenuMainActivity extends AppCompatActivity {
             Toast.makeText(this, "Menu Pesquisa", Toast.LENGTH_SHORT).show();
             } else if (id == R.id.navPartidasChegadas){
             binding.toolbar.setTitle(menuItem.getTitle());
-            Toast.makeText(this, "Menu Partidas Cehagadas", Toast.LENGTH_SHORT).show();
+            carregarFragmento(new PartidasChegadasFragment());
+            Toast.makeText(this, "Menu Partidas Chegadas", Toast.LENGTH_SHORT).show();
         } else if (id == R.id.navBilhetes){
             binding.toolbar.setTitle(menuItem.getTitle());
             Toast.makeText(this, "Menu Bilhetes", Toast.LENGTH_SHORT).show();

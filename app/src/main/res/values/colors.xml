@@ -2,5 +2,21 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="blue">#1B1B47</color>
+
+    <!-- Cores SkySync (do logo) -->
+    <color name="azul_escuro">#171D2A</color>
+    <color name="blue">#171D2A</color>
+    <color name="azul_medio">#2C3A55</color>
+    <color name="azul_claro">#E6E9F0</color>
+    <color name="perola">#F0F2F5</color>
+    <color name="branco">#FFFFFF</color>
+    <color name="texto_secundario">#6B7280</color>
+    <color name="borda">#D5D8DF</color>
+
+    <!-- Estados dos voos -->
+    <color name="estado_agendado">#6B7280</color>
+    <color name="estado_embarcar">#2E7D32</color>
+    <color name="estado_atrasado">#B26A00</color>
+    <color name="estado_cancelado">#C62828</color>
+    <color name="estado_aterrou">#1E5AA8</color>
 </resources>
