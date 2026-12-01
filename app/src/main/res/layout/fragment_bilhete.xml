@@ -1,14 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- NestedScrollView: deixa o ecrã inteiro fazer scroll (as duas listas juntas) -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".BilheteFragment">
 
-    <!-- TODO: Update blank fragment layout -->
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:text="@string/hello_blank_fragment" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
 
-</FrameLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="PRÓXIMAS VIAGENS"
+            android:textStyle="bold" />
+
+        <!-- próximas viagens -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvProximas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            tools:listitem="@layout/item_lista_bilhete" />
+
+        <!-- historico -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="HISTÓRICO"
+            android:textStyle="bold" />
+
+        <!-- Lista 2: histórico -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHistorico"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            tools:listitem="@layout/item_lista_bilhete" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
