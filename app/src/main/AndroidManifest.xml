@@ -32,7 +32,9 @@
         <activity
             android:name=".DetalheVooActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize"
+            android:parentActivityName=".MenuMainActivity"
+            android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"/>
         <activity
             android:name=".CompraActivity"
             android:exported="false"
