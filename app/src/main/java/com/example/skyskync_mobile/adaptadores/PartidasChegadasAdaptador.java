@@ -2,6 +2,7 @@ package com.example.skyskync_mobile.adaptadores;
 
 import android.annotation.SuppressLint;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -18,11 +19,23 @@ public class PartidasChegadasAdaptador extends RecyclerView.Adapter<PartidasCheg
     private ArrayList<Voo> voos; //Lista de voos
     private boolean modoPartidas; //Seleção de partidas = true e chegadas = false
 
-    public PartidasChegadasAdaptador(ArrayList<Voo> voos, boolean modoPartidas) {
+    // Interface: quem quiser saber do clique num voo implementa isto
+    // O adaptador só avisa; quem decide a ação é o Fragment.
+    public interface OnVooClickListener {
+        void onVooClick(Voo voo);
+    }
+
+    //Guarda o objeto que quer ser avisado do clique
+    private OnVooClickListener listener;
+
+    //Construtor recebe a lista de voos + o modo + o listener
+    public PartidasChegadasAdaptador(ArrayList<Voo> voos, boolean modoPartidas, OnVooClickListener listener) {
         //Lista de voos
         this.voos = voos;
         //Modo de Partidas
         this.modoPartidas = modoPartidas;
+        //Quem é avisado do clique
+        this.listener = listener;   // NOVO
     }
 
     //Criar uma linha vazia (template)
@@ -38,7 +51,7 @@ public class PartidasChegadasAdaptador extends RecyclerView.Adapter<PartidasCheg
     @Override
     public void onBindViewHolder(@NonNull PartidasChegadasViewHolder holder, int position) {
         Voo voo = voos.get(position);
-        holder.bind(voo, modoPartidas);
+        holder.bind(voo, modoPartidas, listener);   // ALTERADO
     }
 
     //Obtém a contagem da lista dos voos
@@ -67,7 +80,8 @@ public class PartidasChegadasAdaptador extends RecyclerView.Adapter<PartidasCheg
             this.binding = binding;
         }
 
-        public void bind(Voo voo, boolean modoPartidas) {
+ 
+        public void bind(Voo voo, boolean modoPartidas, OnVooClickListener listener) {
             //As substring são para uma questão de apresentação
             if (modoPartidas) {
                 binding.tvHora.setText(voo.getHora_partida().substring(11, 16));
@@ -82,6 +96,14 @@ public class PartidasChegadasAdaptador extends RecyclerView.Adapter<PartidasCheg
             //Primeira letra maiúscula: "agendado" → "Agendado"
             String estado = voo.getEstado();
             binding.tvEstado.setText(estado.substring(0, 1).toUpperCase() + estado.substring(1));
+
+            // NOVO - 4º - Clique: avisa quem estiver a ouvir
+            binding.getRoot().setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    listener.onVooClick(voo);
+                }
+            });
         }
     }
 }

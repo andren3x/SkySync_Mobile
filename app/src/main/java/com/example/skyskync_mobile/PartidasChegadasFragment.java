@@ -1,5 +1,6 @@
 package com.example.skyskync_mobile;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 
@@ -21,9 +22,11 @@ import java.util.ArrayList;
 
 public class PartidasChegadasFragment extends Fragment {
 
-    //Guardar o binding + adaptador
+    //Guardar o binding + adaptador + voos + listener
     private FragmentPartidasChegadasBinding binding;
+    private ArrayList<Voo> voos;
     private PartidasChegadasAdaptador adaptador;
+    private PartidasChegadasAdaptador.OnVooClickListener listener;
 
     public PartidasChegadasFragment() {
         // Required empty public constructor
@@ -33,15 +36,34 @@ public class PartidasChegadasFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-       binding = FragmentPartidasChegadasBinding.inflate(inflater, container, false);
-       configurarRecyclerView();
-       configurarBotoes();
-       return binding.getRoot();
+        binding = FragmentPartidasChegadasBinding.inflate(inflater, container, false);
+        configurarRecyclerView();
+        configurarBotoes();
+        return binding.getRoot();
     }
 
     //Função/Method criado para preparar a lista
     private void configurarRecyclerView()
     {
+        //Obtém a lista dos voos através do Singleton
+        voos = SingletonGestorSkySync.getInstance().getVoos();
+
+        // definir a ação do listener do fragmento
+        listener = new PartidasChegadasAdaptador.OnVooClickListener() {
+            @Override
+            public void onVooClick(Voo voo) {
+
+                Intent intent = new Intent(requireContext(), DetalheVooActivity.class);
+                intent.putExtra(DetalheVooActivity.DETALHEVOO, voo.getId());
+                startActivity(intent);
+            }
+        };
+
+        //Cria o adaptador e entrega a lista dos voos obtida anteriormente
+        //o booleano, indica a escolha se os voos são de partida ou chegada. O true equivale a partidas
+        //o listener é quem o adaptador avisa quando se toca num voo
+        adaptador = new PartidasChegadasAdaptador(voos, true, listener);
+
         //Configurar os itens para lista vertical
         binding.rvPartidasChegadas.setLayoutManager(new LinearLayoutManager(requireContext()));
 
@@ -49,12 +71,7 @@ public class PartidasChegadasFragment extends Fragment {
         binding.rvPartidasChegadas.addItemDecoration(
                 new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
 
-        //Obtém a lista dos voos através do Singleton
-        ArrayList<Voo> voos = SingletonGestorSkySync.getInstance().getVoos();
-        //Cria o adaptador e entrega a lista dos voos obtida anteriormente
-        //o booleano, indica a escolha se os voos são de partida ou chegada. O true equivale a partidas
-        adaptador = new PartidasChegadasAdaptador(voos, true);
-        //Luga o adaptador à lista. O RV interage com o adaptador
+        //Liga o adaptador à lista. O RV interage com o adaptador
         binding.rvPartidasChegadas.setAdapter(adaptador);
     }
 
@@ -95,7 +112,7 @@ public class PartidasChegadasFragment extends Fragment {
         mudarModo(true);
     }
 
-    // ===== Separa partidas e chegadas a partir da lista do Singleton =====
+    //Separa partidas e chegadas a partir da lista do Singleton
     private ArrayList<Voo> filtrarVoos(boolean partidas) {
         ArrayList<Voo> todos = SingletonGestorSkySync.getInstance().getVoos();
         ArrayList<Voo> lista = new ArrayList<>();
@@ -110,12 +127,5 @@ public class PartidasChegadasFragment extends Fragment {
         }
 
         return lista;
-    }
-
-    // Limpar o binding
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        binding = null;
     }
 }
