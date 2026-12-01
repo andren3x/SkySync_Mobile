@@ -9,6 +9,7 @@ public class SingletonGestorSkySync {
     // 1. Atributos
     // Lista de voos
     private ArrayList<Voo> voos;
+    private ArrayList<Bilhete> bilhetes;
 
 
     // static: não deixa ser instânciado e é uma instância partilhada por toda a app
@@ -22,7 +23,12 @@ public class SingletonGestorSkySync {
     private SingletonGestorSkySync(){
         voos = new ArrayList<>(); // Cria um lista vazia de voos
         gerarVoos(); // eche-a com os voos do metodo
+
+        bilhetes = new ArrayList<>();
+        gerarBilhetes();
     }
+
+
 
     //3. Porta de acesso única
     // synchronized garante que, se duas partes da app chamarem ao mesmo tempo, não se criam dois gestores por acidente
@@ -40,7 +46,43 @@ public class SingletonGestorSkySync {
 
     //Devolve uma cópia, assim fora da classe não altera diretamente a lista;
     public ArrayList<Voo> getVoos() {
+
         return new ArrayList<>(voos);
+    }
+
+
+    //procura um voo pelo id
+    public Voo getVoo(int id) {
+        for (Voo voo : voos) {          // percorre os voos, um a um
+            if (voo.getId() == id) {
+                return voo;
+            }
+        }
+        return null;
+    }
+
+
+    // Próximas viagens: bilhetes ainda por usar (pago ou reservado)
+    public ArrayList<Bilhete> getProximasViagens() {
+        ArrayList<Bilhete> lista = new ArrayList<>();       // cria uma lista vazia
+        for (Bilhete bilhete : bilhetes) {            // percorre todos os bilhetes
+            if (!bilhete.getEstado().equals("utilizado") && !bilhete.getEstado().equals("cancelado")) {
+                lista.add(bilhete);           // se nao está utilizado ou cancelado adiciona à lista das proximas viagens
+            }
+        }
+        return lista;
+    }
+
+
+    // Histórico de bilhetes, o contrario das proximas viagens
+    public ArrayList<Bilhete> getHistorico() {
+        ArrayList<Bilhete> lista = new ArrayList<>();
+        for (Bilhete bilhete : bilhetes) {
+            if (bilhete.getEstado().equals("utilizado") || bilhete.getEstado().equals("cancelado")) {
+                lista.add(bilhete);
+            }
+        }
+        return lista;
     }
 
 
@@ -99,5 +141,17 @@ public class SingletonGestorSkySync {
                 "agendado", null, 89.99, "OPO", "FCO"));
     }
 
+
+    private void gerarBilhetes() {
+
+        bilhetes.add(new Bilhete(1, 1, 2, "SKY-7Q4M2", "pago", "2026-10-20 10:00:00",
+                "2026-10-28 08:00:00", true, 133.50));
+        bilhetes.add(new Bilhete(2, 2, 2, "SKY-8K2L1", "pago", "2026-10-20 10:00:00",
+                null, false, 98.50));
+        bilhetes.add(new Bilhete(3, 1, 1, "SKY-1A2B3", "utilizado", "2026-08-10 12:00:00",
+                "2026-09-01 18:00:00", true, 49.99));
+        bilhetes.add(new Bilhete(4, 1, 1, "SKY-9Z8Y7", "cancelado", "2026-07-01 09:00:00",
+                null, false, 49.99));
+    }
 
 }
