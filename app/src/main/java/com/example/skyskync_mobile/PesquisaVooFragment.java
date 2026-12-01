@@ -57,11 +57,9 @@ public class PesquisaVooFragment extends Fragment {
             @Override
             public void onVooClick(Voo voo) {
 
-                Intent intent = new Intent(requireContext(), DetalheBilheteActivity.class);
+                Intent intent = new Intent(requireContext(), DetalheVooActivity.class);
                 intent.putExtra(DetalheVooActivity.DETALHEVOO, voo.getId());
                 startActivity(intent);
-
-                Toast.makeText(requireContext(), voo.getId(), Toast.LENGTH_SHORT).show();
             }
         };
 

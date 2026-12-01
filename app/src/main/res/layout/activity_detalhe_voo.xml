@@ -8,14 +8,7 @@
     android:orientation="vertical"
     tools:context=".DetalheVooActivity">
 
-    <!-- Barra de cima: ← IB3101 · Iberia -->
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
-        app:titleTextColor="@android:color/white"
-        tools:title="IB3101 · Iberia" />
+
 
     <!-- Conteúdo com scroll -->
     <ScrollView
@@ -192,7 +185,7 @@
                     android:layout_marginStart="20dp"
                     tools:text="Partida 10:40" />
 
-                <!-- Escala (fica escondida se o voo for direto) -->
+                <!-- Escala (por agora com texto de exemplo; mais tarde vem da API) -->
                 <TextView
                     android:id="@+id/tvPercursoEscala"
                     android:layout_width="wrap_content"
