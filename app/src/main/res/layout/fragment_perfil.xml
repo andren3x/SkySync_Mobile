@@ -1,14 +1,227 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".PerfilFragment">
+    android:fillViewport="true">
 
-    <!-- TODO: Update blank fragment layout -->
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:text="@string/hello_blank_fragment" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
 
-</FrameLayout>
+        <!-- ===== BLOCO 1: Cabeçalho (avatar + nome + email) ===== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                app:cardBackgroundColor="@color/azul_claro"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/borda"
+                app:strokeWidth="1dp">
+
+                <TextView
+                    android:id="@+id/tvIniciais"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="UN"
+                    android:textColor="@color/azul_escuro"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvNomeCabecalho"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Nome"
+                    android:textColor="@color/azul_escuro"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvEmailCabecalho"
+                    style="@style/TextoPequeno"
+                    android:text="@string/sem_email" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ===== BLOCO 2: Nome completo ===== -->
+        <TextView
+            style="@style/TextoPequeno"
+            android:layout_marginTop="20dp"
+            android:text="Nome completo" />
+
+        <EditText
+            android:id="@+id/etNome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPersonName"
+            android:textColor="@color/azul_escuro"
+            android:textSize="14sp" />
+
+        <!-- ===== BLOCO 3: Email ===== -->
+        <TextView
+            style="@style/TextoPequeno"
+            android:layout_marginTop="12dp"
+            android:text="Email" />
+
+        <EditText
+            android:id="@+id/etEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textEmailAddress"
+            android:textColor="@color/azul_escuro"
+            android:textSize="14sp" />
+
+        <!-- ===== BLOCO 4: Tipo de documento + Nº do documento ===== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <!-- Coluna esquerda -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextoPequeno"
+                    android:text="Tipo de documento" />
+
+                <EditText
+                    android:id="@+id/etTipoDocumento"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text"
+                    android:textColor="@color/azul_escuro"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Coluna direita -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextoPequeno"
+                    android:text="N.º do documento" />
+
+                <EditText
+                    android:id="@+id/etNumDocumento"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text"
+                    android:textColor="@color/azul_escuro"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ===== BLOCO 5: Nacionalidade + Contacto ===== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <!-- Coluna esquerda -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextoPequeno"
+                    android:text="Nacionalidade" />
+
+                <EditText
+                    android:id="@+id/etNacionalidade"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text"
+                    android:textColor="@color/azul_escuro"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Coluna direita -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextoPequeno"
+                    android:text="Contacto" />
+
+                <EditText
+                    android:id="@+id/etContacto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="phone"
+                    android:textColor="@color/azul_escuro"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ===== BLOCO 6: Guardar alterações ===== -->
+        <Button
+            android:id="@+id/btnGuardar"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="20dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Guardar alterações"
+            android:textAllCaps="false"
+            android:textColor="@color/branco"
+            app:backgroundTint="@color/azul_escuro"
+            app:cornerRadius="8dp" />
+
+        <!-- ===== Espaço que empurra o "Terminar sessão" para o fundo ===== -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="24dp" />
+
+        <!-- ===== BLOCO 7: Terminar sessão ===== -->
+        <Button
+            android:id="@+id/btnTerminarSessao"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Terminar sessão"
+            android:textAllCaps="false"
+            android:textColor="@color/azul_escuro"
+            app:backgroundTint="@color/branco"
+            app:cornerRadius="8dp"
+            app:strokeColor="@color/azul_escuro"
+            app:strokeWidth="1dp" />
+    </LinearLayout>
+</ScrollView>
