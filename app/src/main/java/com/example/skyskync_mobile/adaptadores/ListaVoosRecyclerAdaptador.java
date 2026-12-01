@@ -1,20 +1,25 @@
 package com.example.skyskync_mobile.adaptadores;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.skyskync_mobile.databinding.ItemVooBinding;
+import com.example.skyskync_mobile.databinding.ItemListaVooBinding;
 import com.example.skyskync_mobile.modelo.Voo;
 
 import java.util.ArrayList;
 import java.util.Locale;
 
+
+// tranforma
 public class ListaVoosRecyclerAdaptador extends RecyclerView.Adapter<ListaVoosRecyclerAdaptador.ItemViewHolder> {
 
     private ArrayList<Voo> voos;
+
+
 
     // 1º - Interface: quem quiser saber do clique num voo implem   enta este método.
     // O adaptador só avisa; quem decide a ação é a Activity.
@@ -31,23 +36,30 @@ public class ListaVoosRecyclerAdaptador extends RecyclerView.Adapter<ListaVoosRe
         this.listener = listener;
     }
 
-    // Cria visualmente um novo cartão (item_voo.xml → ItemVooBinding)
+    //II
+    // Cria visualmente uma nova linha, quando é necessária
+    // Cada linha é o (item_lista_voo.xml → ItemVooBinding)
+
     @NonNull
     @Override
     public ItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemVooBinding binding = ItemVooBinding.inflate(LayoutInflater
+        ItemListaVooBinding binding = ItemListaVooBinding.inflate(LayoutInflater
                 .from(parent.getContext()), parent, false);
         return new ItemViewHolder(binding);
     }
 
-    // Carrega os dados do voo da posição indicada
+    // III
+    // Carrega os dados de cada voo, com base na posição
+    // Depois a função é chamada sempre que fazemos scroll para a reaproveitar
+    // assim não é preciso rechamar sempre o onCreatViewHolder dai a definição da reciclagem
     @Override
     public void onBindViewHolder(@NonNull ItemViewHolder holder, int position) {
         Voo voo = voos.get(position);
         holder.bind(voo, listener);
     }
 
-    // Nº de voos da lista
+    // I
+    // Devolve o nº de elementos da lista
     @Override
     public int getItemCount() {
         return voos.size();
@@ -56,9 +68,9 @@ public class ListaVoosRecyclerAdaptador extends RecyclerView.Adapter<ListaVoosRe
     // ViewHolder: representa e reutiliza um cartão
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
 
-        private final ItemVooBinding binding;
+        private final ItemListaVooBinding binding;
 
-        public ItemViewHolder(ItemVooBinding binding) {
+        public ItemViewHolder(ItemListaVooBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }
@@ -73,7 +85,12 @@ public class ListaVoosRecyclerAdaptador extends RecyclerView.Adapter<ListaVoosRe
             binding.tvPreco.setText(String.format(new Locale("pt", "PT"), "%.2f €", voo.getPreco_base()));
 
             // 4º - Clique: avisa quem estiver a ouvir
-            binding.getRoot().setOnClickListener(v -> listener.onVooClick(voo));
+            binding.getRoot().setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    listener.onVooClick(voo);
+                }
+            });
         }
     }
 }

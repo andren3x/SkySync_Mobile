@@ -6,6 +6,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.ActionBarDrawerToggle;
@@ -15,6 +16,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
 
 import com.example.skyskync_mobile.databinding.ActivityMenuMainBinding;
 import com.example.skyskync_mobile.databinding.NavHeaderMainBinding;
@@ -43,6 +45,7 @@ public class MenuMainActivity extends AppCompatActivity {
         carregarToolbar();
         carregarCabecalho();
 
+        // Cick dos fragmentos
         binding.navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
             @Override
             public boolean onNavigationItemSelected(MenuItem menuItem) {
@@ -51,14 +54,7 @@ public class MenuMainActivity extends AppCompatActivity {
         });
     }
 
-    private boolean selecionarItemMenu (MenuItem menuItem)
-    {
-        int id = menuItem.getItemId();
 
-        menuItem.setChecked(true); // fica marcado
-        binding.drawerLayout.closeDrawer(GravityCompat.START); // fecha a gaveta
-        return true;
-    }
 
     private void carregarToolbar() {
         setSupportActionBar(binding.toolbar);
@@ -85,6 +81,42 @@ public class MenuMainActivity extends AppCompatActivity {
                 headerBinding.tvEmail.setText(email);
             }
         }
+    }
+
+
+    // Click no fragmento e o seu carregamento
+
+    private boolean selecionarItemMenu (MenuItem menuItem)
+    {
+        int id = menuItem.getItemId();
+
+        if (id == R.id.navPerfil) {
+            binding.toolbar.setTitle(menuItem.getTitle());
+            Toast.makeText(this, "Menu Perfil", Toast.LENGTH_SHORT).show();
+
+        } else if (id == R.id.navPesquisa){
+            binding.toolbar.setTitle(menuItem.getTitle());
+            carregarFragmento(new PesquisaVooFragment());
+            Toast.makeText(this, "Menu Pesquisa", Toast.LENGTH_SHORT).show();
+            } else if (id == R.id.navPartidasChegadas){
+            binding.toolbar.setTitle(menuItem.getTitle());
+            Toast.makeText(this, "Menu Partidas Cehagadas", Toast.LENGTH_SHORT).show();
+        } else if (id == R.id.navBilhetes){
+            binding.toolbar.setTitle(menuItem.getTitle());
+            Toast.makeText(this, "Menu Bilhetes", Toast.LENGTH_SHORT).show();
+        }
+
+            menuItem.setChecked(true); // fica marcado
+            binding.drawerLayout.closeDrawer(GravityCompat.START); // fecha a gaveta
+            return true;
+        }
+
+    private void carregarFragmento(Fragment fragmento){
+        getSupportFragmentManager()
+                .beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainer, fragmento)
+                .commit();
     }
 
 }
