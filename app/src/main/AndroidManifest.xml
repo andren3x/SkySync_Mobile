@@ -46,7 +46,8 @@
         <activity
             android:name=".MenuMainActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize"
+            android:launchMode="singleTop"/>
     </application>
 
 </manifest>
