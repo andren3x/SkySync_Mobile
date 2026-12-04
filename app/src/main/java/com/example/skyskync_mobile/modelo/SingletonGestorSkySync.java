@@ -25,7 +25,7 @@ public class SingletonGestorSkySync {
         gerarVoos(); // eche-a com os voos do metodo
 
         bilhetes = new ArrayList<>();
-        gerarBilhetes();
+        //gerarBilhetes();
     }
 
 
@@ -163,6 +163,7 @@ public class SingletonGestorSkySync {
                 "agendado", "A02", 89.99, "PDL", "LIS"));
     }
 
+    /*
     private void gerarBilhetes() {
 
         bilhetes.add(new Bilhete(1, 1, 2, "SKY-7Q4M2", "pago", "2026-10-20 10:00:00",
@@ -174,5 +175,5 @@ public class SingletonGestorSkySync {
         bilhetes.add(new Bilhete(4, 1, 1, "SKY-9Z8Y7", "cancelado", "2026-07-01 09:00:00",
                 null, false, 49.99));
     }
-
+*/
 }

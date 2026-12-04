@@ -10,7 +10,7 @@ public class Bilhete {
     //Provavelmente o campo passageiro_id e data_check_in
     //não vão ser utilizados - Ainda para avaliar
 
-    public Bilhete(int id, int passageiro_id, int voo_id, String numero, String estado, String data_compra, String data_check_in, boolean check_in, double preco_total)
+    public Bilhete(int id, String numero, int passageiro_id, int voo_id, double preco_total, boolean check_in, String estado, String data_compra, String data_check_in)
     {
         this.id = id;
         this.passageiro_id = passageiro_id;
