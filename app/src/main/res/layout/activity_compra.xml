@@ -1,10 +1,181 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     tools:context=".CompraActivity">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <!-- Conteúdo: ocupa o espaço que sobra e empurra a barra do total para baixo -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Voo escolhido: IB3101 · LIS → FCO · 14 nov -->
+        <TextView
+            android:id="@+id/tvResumoVoo"
+            style="@style/TextoPequeno"
+            android:layout_marginBottom="12dp"
+            tools:text="IB3101 · LIS → FCO · 14 nov" />
+
+        <!-- ===== PASSAGEIRO (o próprio user) ===== -->
+        <LinearLayout
+            style="@style/Cartao"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Passageiro"
+                    android:textColor="@color/azul_escuro"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/TextoPequeno"
+                    android:text="dados do perfil" />
+            </LinearLayout>
+
+            <!-- nome e documento vêm do perfil -->
+            <TextView
+                android:id="@+id/tvDadosPassageiro"
+                style="@style/TextoPequeno"
+                android:layout_marginTop="4dp"
+                tools:text="Ana Silva · CC 12345678" />
+
+            <TextView
+                style="@style/TextoPequeno"
+                android:layout_marginTop="8dp"
+                android:text="Bagagem de porão" />
+
+            <!-- RadioGroup: só deixa escolher um tipo de bagagem -->
+            <RadioGroup
+                android:id="@+id/rgBagagem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/rbSemBagagem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Sem bagagem" />
+
+                <RadioButton
+                    android:id="@+id/rbMala10"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Mala 10 kg · +20,00 €" />
+
+                <RadioButton
+                    android:id="@+id/rbMala23"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Mala 23 kg · +35,00 €" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <!-- ===== RESUMO ===== -->
+        <LinearLayout
+            style="@style/Cartao"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Resumo"
+                android:textColor="@color/azul_escuro"
+                android:textStyle="bold" />
+
+            <!-- linha: Preço base ........ 98,50 € -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Preço base" />
+
+                <TextView
+                    android:id="@+id/tvValorPrecoBase"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="98,50 €" />
+            </LinearLayout>
+
+            <!-- linha: Bagagem ........ 35,00 € -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Bagagem" />
+
+                <TextView
+                    android:id="@+id/tvValorBagagem"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="35,00 €" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/TextoPequeno"
+                android:layout_marginTop="4dp"
+                android:text="Total calculado pela API · pagamento simulado" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- ===== BARRA DE BAIXO (fica sempre em baixo) ===== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/branco"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/TextoPequeno"
+                android:text="Total" />
+
+            <TextView
+                android:id="@+id/tvTotal"
+                style="@style/HoraGrande"
+                tools:text="133,50 €" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnPagar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/azul_escuro"
+            android:textColor="@color/branco"
+            tools:text="Pagar 133,50 €" />
+    </LinearLayout>
+
+</LinearLayout>

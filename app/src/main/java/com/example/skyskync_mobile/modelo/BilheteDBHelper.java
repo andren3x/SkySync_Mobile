@@ -1,5 +1,6 @@
 package com.example.skyskync_mobile.modelo;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
@@ -15,15 +16,12 @@ public class BilheteDBHelper extends SQLiteOpenHelper {
     //nome da tabela
     private static final String TABLE_BILHETES="bilhetes";
     //nomes dos campos da tabela
-    private static final String ID="id", DESTINO="destino", CHEGADA="chegada",
-            NUMERO="numero", ESTADO="estado", DATA_VOO="data_voo",
-            HORA_VOO="hora_voo", PORTA="porta";
+    private static final String ID = "id", DESTINO = "destino", CHEGADA = "chegada",
+            NUMERO = "numero", ESTADO = "estado", DATA_VOO = "data_voo",
+            HORA_VOO = "hora_voo", PORTA = "porta";
 
     //objeto para aceder à base de dados
     private final SQLiteDatabase db;
-
-
-
     public BilheteDBHelper(@Nullable Context context) {
         super(context, DB_NAME, null, 1);
         db = getWritableDatabase();
@@ -32,16 +30,16 @@ public class BilheteDBHelper extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db) {
 
-        //criar a estrutura da base de dados => precisamos da tabela livros, se precisarmos de mais tabelas é só repetir
-        String createTable="CREATE TABLE "+TABLE_BILHETES+"("
-                +ID +" INTEGER PRIMARY KEY AUTOINCREMENT, "
-                +DESTINO +" TEXT NOT NULL, "
-                +CHEGADA +" TEXT NOT NULL, "
-                +NUMERO +" TEXT NOT NULL, "
-                +ESTADO +" TEXT NOT NULL, "
-                +DATA_VOO +" DATETIME NOT NULL, "
-                +HORA_VOO + " DATETIME NOT NULL, "
-                +PORTA + " TEXT NOT NULL );";
+        //criar a estrutura da base de dados => uma tabela por entidade que queremos guardar no telemóvel
+        String createTable = "CREATE TABLE " + TABLE_BILHETES + "("
+                + ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + DESTINO + " TEXT NOT NULL, "
+                + CHEGADA + " TEXT NOT NULL, "
+                + NUMERO + " TEXT NOT NULL, "
+                + ESTADO + " TEXT NOT NULL, "
+                + DATA_VOO + " DATETIME NOT NULL, "
+                + HORA_VOO + " DATETIME NOT NULL, "
+                + PORTA + " TEXT);";   // sem NOT NULL: há voos sem porta atribuída (porta = null)
         db.execSQL(createTable);
     }
 
@@ -53,4 +51,6 @@ public class BilheteDBHelper extends SQLiteOpenHelper {
         db.execSQL(delTableBilhetes);
         onCreate(db);
     }
+
+
 }
