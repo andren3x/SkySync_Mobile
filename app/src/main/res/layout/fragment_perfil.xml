@@ -88,6 +88,19 @@
             android:textColor="@color/azul_escuro"
             android:textSize="14sp" />
 
+        <TextView
+            style="@style/TextoPequeno"
+            android:layout_marginTop="12dp"
+            android:text="Username" />
+
+        <EditText
+            android:id="@+id/etUsername"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textEmailAddress"
+            android:textColor="@color/azul_escuro"
+            android:textSize="14sp" />
+
         <!-- ===== BLOCO 4: Tipo de documento + Nº do documento ===== -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -197,6 +210,20 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:text="Guardar alterações"
+            android:textAllCaps="false"
+            android:textColor="@color/branco"
+            app:backgroundTint="@color/azul_escuro"
+            app:cornerRadius="8dp" />
+
+        <!-- botao apagar perfil -->
+        <Button
+            android:id="@+id/btnApagar"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="20dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Apagar perfil"
             android:textAllCaps="false"
             android:textColor="@color/branco"
             app:backgroundTint="@color/azul_escuro"
