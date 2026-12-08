@@ -10,6 +10,7 @@ public class SingletonGestorSkySync {
     // Lista de voos
     private ArrayList<Voo> voos;
     private ArrayList<Bilhete> bilhetes;
+    private ArrayList<TipoBagagem> tipos;
 
 
     // static: não deixa ser instânciado e é uma instância partilhada por toda a app
@@ -176,4 +177,16 @@ public class SingletonGestorSkySync {
                 null, false, 49.99));
     }
 */
+
+    public ArrayList<TipoBagagem> getTiposBagagem() {
+        return new ArrayList<>(tipos);
+    }
+
+    // Dados de exemplo (mais tarde vêm da API)
+    private void gerarTiposBagagem() {
+        tipos.add(new TipoBagagem(1, "Cabine 10 kg", 10, 15.00));
+        tipos.add(new TipoBagagem(2, "Porão 23 kg", 23, 35.00));
+        tipos.add(new TipoBagagem(3, "Porão 32 kg", 32, 55.00));
+    }
+
 }

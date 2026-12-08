@@ -249,7 +249,8 @@
             android:id="@+id/btnComprar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Comprar" />
+            android:text="Comprar"
+            android:onClick="onClickComprar"/>
     </LinearLayout>
 
 </LinearLayout>
