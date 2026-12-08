@@ -25,7 +25,7 @@ import com.google.android.material.navigation.NavigationView;
 public class MenuMainActivity extends AppCompatActivity {
 
     private ActivityMenuMainBinding binding;
-    public final static String EMAIL = "EMAIL";
+    public final static String USERNAME = "USERNAME";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,16 +72,16 @@ public class MenuMainActivity extends AppCompatActivity {
 
     private void carregarCabecalho() {
         // email recebido no intent proveniente da LoginActivity
-        String email = getIntent().getStringExtra("EMAIL");
+        String username = getIntent().getStringExtra("USERNAME");
         View headerView;
-        if (email != null) {
+        if (username != null) {
             if (binding.navigationView.getHeaderCount() > 0) {
                 // tenho de aceder ao navigationView para depois de obter o header
                 headerView = binding.navigationView.getHeaderView(0);
                 // a classe binding gerada para o layout nav_header_main => navHeaderMainBinding
                 NavHeaderMainBinding headerBinding = NavHeaderMainBinding.bind(headerView);
                 // a partir do headerBinding consigo aceder aos componentes que tenho nesse layout
-                headerBinding.tvEmail.setText(email);
+                headerBinding.tvUsername.setText(username);
             }
         }
     }
