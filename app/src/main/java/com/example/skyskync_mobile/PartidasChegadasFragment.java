@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -95,11 +96,11 @@ public class PartidasChegadasFragment extends Fragment {
     //Method só para mudar aparência do botão consoante a escolha
     private void pintarBotao(Button botao, boolean ativo) {
         if (ativo) {
-            botao.setBackgroundColor(Color.parseColor("#333333"));
+            botao.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.azul_escuro));
             botao.setTextColor(Color.WHITE);
         } else {
             botao.setBackgroundColor(Color.WHITE);
-            botao.setTextColor(Color.parseColor("#333333"));
+            botao.setTextColor(ContextCompat.getColor(requireContext(), R.color.azul_escuro));
         }
     }
 
