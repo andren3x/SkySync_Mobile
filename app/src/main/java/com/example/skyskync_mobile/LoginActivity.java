@@ -37,31 +37,20 @@ public class LoginActivity extends AppCompatActivity {
 
     public void onClickEntrar(View view) {
 
-        String email = binding.etEmail.getText().toString();
+        String email = binding.etUsername.getText().toString();
         String password = binding.etPassword.getText().toString();
 
-        if(!isEmailValido(email)){
-            binding.etEmail.setError("Email Inválido");
-            return;
-        }
+
         if(!isPasswordValida(password)){
             binding.etPassword.setError("Password Incorreta");
             return;
         }
 
         Intent intent = new Intent(this, MenuMainActivity.class);
-        intent.putExtra("EMAIL", email);
+        intent.putExtra(MenuMainActivity.USERNAME, email);
         startActivity(intent);
         finish();
 
-    }
-
-
-    // email válido?
-    private boolean isEmailValido(String email) {
-        if (email == null)
-            return false;
-        return Patterns.EMAIL_ADDRESS.matcher(email).matches();
     }
 
     // password com pelo menos 4 caracteres?
