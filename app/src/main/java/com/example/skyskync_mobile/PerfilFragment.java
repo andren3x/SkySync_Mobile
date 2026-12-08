@@ -8,8 +8,12 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.example.skyskync_mobile.databinding.FragmentPerfilBinding;
+
 
 public class PerfilFragment extends Fragment {
+
+    private FragmentPerfilBinding binding;
 
     public PerfilFragment() {
         // Required empty public constructor
