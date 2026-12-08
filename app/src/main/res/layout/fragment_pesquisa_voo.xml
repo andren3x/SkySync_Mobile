@@ -84,26 +84,7 @@
                 android:inputType="date" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Passageiros"
-                android:textSize="12sp" />
-
-            <EditText
-                android:id="@+id/etPassageiros"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="1"
-                android:inputType="number" />
-        </LinearLayout>
     </LinearLayout>
 
     <!-- Botão Pesquisar -->
