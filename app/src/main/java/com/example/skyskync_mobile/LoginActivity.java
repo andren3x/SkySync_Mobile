@@ -15,6 +15,7 @@ import com.example.skyskync_mobile.databinding.ActivityLoginBinding;
 
 public class LoginActivity extends AppCompatActivity {
 
+    private static final  int CRIAR_LIVRO = 1;
     private ActivityLoginBinding binding;
 
     @Override
@@ -30,6 +31,16 @@ public class LoginActivity extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
+        });
+
+
+        // FAB → abre o ecrã de configuração do servidor da API
+        binding.fabAPI.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(LoginActivity.this, ApiActivity.class);
+                startActivity(intent);
+            }
         });
     }
 

@@ -115,6 +115,17 @@
         android:layout_height="0dp"
         android:layout_weight="15" />
 
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAPI"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:backgroundTint="@color/azul_escuro"
+        app:tint="@color/white"
+        android:focusable="true"
+        android:src="@drawable/ic_action_api" />
+
     <Button
         android:id="@+id/btn_entrarSemConta"
         android:layout_width="match_parent"

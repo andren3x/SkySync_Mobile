@@ -21,20 +21,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- android:parentActivityName=".LoginActivity"   -> para onde volta
-            android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"/> -> para colocar o botao retroceder definido nos themes -->
+        <!--
+             android:parentActivityName=".LoginActivity"   -> para onde volta
+            android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"/> -> para colocar o botao retroceder definido nos themes
+        -->
         <activity
             android:name=".RegistoActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize"
             android:parentActivityName=".LoginActivity"
-            android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"/>
+            android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".DetalheVooActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize"
             android:parentActivityName=".MenuMainActivity"
-            android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"/>
+            android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".CompraActivity"
             android:exported="false"
@@ -46,8 +48,14 @@
         <activity
             android:name=".MenuMainActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:launchMode="singleTop"/>
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ApiActivity"
+            android:exported="false"
+            android:parentActivityName=".LoginActivity"
+            android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
