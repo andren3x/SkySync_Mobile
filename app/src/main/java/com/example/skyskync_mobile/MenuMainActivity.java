@@ -1,5 +1,8 @@
 package com.example.skyskync_mobile;
 
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.provider.ContactsContract;
 import android.view.Menu;
@@ -121,12 +124,34 @@ public class MenuMainActivity extends AppCompatActivity {
             binding.toolbar.setTitle(menuItem.getTitle());
             carregarFragmento(new BilheteFragment());
             Toast.makeText(this, "Menu Bilhetes", Toast.LENGTH_SHORT).show();
+        } else if (id == R.id.navLogout){
+            terminarSessao();
+            return true;   // não marca o item nem fecha a gaveta, porque a activity vai terminar
         }
 
             menuItem.setChecked(true); // fica marcado
             binding.drawerLayout.closeDrawer(GravityCompat.START); // fecha a gaveta
             return true;
         }
+
+
+
+    // limpa a shared e volta ao login
+    // shared preferences: os dados nao se perdem, ficheiro pequeno que fica guardado no telemovel, dentro da pasta da app,
+    //guarda dados simples (chave->valor)
+    private void terminarSessao() {
+        //se o ficheiro nao existir é criado, private diz que a app pode ler o ficheiro
+        SharedPreferences shared = getSharedPreferences("DADOS_USER", Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = shared.edit(); // ler
+        editor.clear(); // apaga
+        editor.apply(); // escreve
+
+        Intent intent = new Intent(this, LoginActivity.class);
+        startActivity(intent);
+        finish();
+    }
+
+
 
     private void carregarFragmento(Fragment fragmento){
         getSupportFragmentManager()

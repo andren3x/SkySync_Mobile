@@ -21,4 +21,11 @@
             android:id="@+id/navBilhetes"
             android:title="@string/os_meus_bilhetes" />
     </group>
+
+    <group android:id="@+id/grupoSessao">
+        <item
+            android:icon="@drawable/ic_action_logout"
+            android:id="@+id/navLogout"
+            android:title="@string/logout" />
+    </group>
 </menu>
