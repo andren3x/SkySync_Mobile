@@ -48,7 +48,7 @@ public class PesquisaVooFragment extends Fragment {
     private void configurarRecyclerView() {
 
         // obter os voos
-        voos = SingletonGestorSkySync.getInstance().getVoos();
+        voos = SingletonGestorSkySync.getInstance(requireContext()).getVoos();
 
         // definir a ação do listener do fragmento
         listener = new ListaVoosRecyclerAdaptador.OnVooClickListener() {

@@ -47,7 +47,7 @@ public class PartidasChegadasFragment extends Fragment {
     private void configurarRecyclerView()
     {
         //Obtém a lista dos voos através do Singleton
-        voos = SingletonGestorSkySync.getInstance().getVoos();
+        voos = SingletonGestorSkySync.getInstance(requireContext()).getVoos();
 
         // definir a ação do listener do fragmento
         listener = new PartidasChegadasAdaptador.OnVooClickListener() {
@@ -115,7 +115,7 @@ public class PartidasChegadasFragment extends Fragment {
 
     //Separa partidas e chegadas a partir da lista do Singleton
     private ArrayList<Voo> filtrarVoos(boolean partidas) {
-        ArrayList<Voo> todos = SingletonGestorSkySync.getInstance().getVoos();
+        ArrayList<Voo> todos = SingletonGestorSkySync.getInstance(requireContext()).getVoos();
         ArrayList<Voo> lista = new ArrayList<>();
 
         for (Voo voo : todos) {

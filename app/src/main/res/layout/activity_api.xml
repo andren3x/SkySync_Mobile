@@ -22,21 +22,21 @@
         android:id="@+id/tvDescricao"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Endereço onde está a API do SkySync. No emulador, use 10.0.2.2 em vez de localhost."
+        android:text="IP do computador onde está a API do SkySync. No emulador, use 10.0.2.2."
         android:layout_marginBottom="24dp" />
 
     <!-- Endereço da API -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Endereço da API" />
+        android:text="IP do servdor" />
 
     <EditText
         android:id="@+id/etEnderecoAPI"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="http://10.0.2.2/skysync/backend/web/api/"
-        android:inputType="textUri"
+        android:hint="Ex: 192.168.1.10"
+        android:inputType="text"
         android:layout_marginBottom="24dp" />
 
     <!-- Guardar -->

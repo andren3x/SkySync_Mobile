@@ -88,7 +88,7 @@ public class ListaBilhetesRecyclerAdaptador extends RecyclerView.Adapter<ListaBi
         public void bind(Bilhete bilhete, OnBilheteClickListener listener) {
 
             // o bilhete só guarda o voo_id: o voo completo vem do singleton
-            Voo voo = SingletonGestorSkySync.getInstance().getVoo(bilhete.getVoo_id());
+            Voo voo = SingletonGestorSkySync.getInstance(binding.getRoot().getContext()).getVoo(bilhete.getVoo_id());
             binding.tvRotaVoo.setText(voo.getOrigem() + " → " + voo.getDestino());
 
 

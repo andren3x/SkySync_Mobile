@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.widget.Toast;
 
+import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -12,11 +13,15 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.utils.SkySyncJsonParse;
+import java.util.ArrayList;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
 public class SingletonGestorSkySync {
+
+    private ArrayList<Voo> voos;
+    private ArrayList<Bilhete> bilhetes;
 
     // static não deixa ser instanciado
     private static SingletonGestorSkySync instance;
@@ -36,6 +41,12 @@ public class SingletonGestorSkySync {
     // construtor, ao ser private impede que se faça new SingletonGestorSkySync();
     private SingletonGestorSkySync(Context context) {
         // aqui vão ficar as listas e o BDHelper (ex: bilhetes) quando forem criados
+        voos = new ArrayList<>();   // cria uma lista vazia de voos
+        gerarVoos();                // enche-a com os voos de exemplo (mais tarde vêm da API)
+
+        bilhetes = new ArrayList<>();
+        //gerarBilhetes();
+
     }
 
 
@@ -84,12 +95,22 @@ public class SingletonGestorSkySync {
                 }, new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError volleyError) {
-                        Toast.makeText(context, "Erro no login", Toast.LENGTH_SHORT).show();
+                        String erro = "Erro no login";
+                        if (volleyError.networkResponse != null) {
+                            // a API respondeu, mas com um código de erro (404, 500...)
+                            erro += " (" + volleyError.networkResponse.statusCode + ")";
+                        } else {
+                            // o pedido nem chegou à API
+                            erro += ": " + volleyError.toString();
+                        }
+                        Toast.makeText(context, erro, Toast.LENGTH_LONG).show();
                     }
-
                 });
+                // o login demora mais do que os outros pedidos (verificação da password): espera até 10 segundos
+                req.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1));
 
                 volleyQueue.add(req);
+
 
             } catch (JSONException e) {
                 throw new RuntimeException(e);
@@ -98,4 +119,56 @@ public class SingletonGestorSkySync {
     }
 
     //endregion
+
+    //region Dados em memória (voos e bilhetes)
+
+    // devolve uma cópia, assim fora da classe não se altera diretamente a lista
+    public ArrayList<Voo> getVoos() {
+        return new ArrayList<>(voos);
+    }
+
+    // procura um voo pelo id
+    public Voo getVoo(int id) {
+        for (Voo voo : voos) {
+            if (voo.getId() == id) {
+                return voo;
+            }
+        }
+        return null;
+    }
+
+    // Próximas viagens: bilhetes ainda por usar (pago ou reservado)
+    public ArrayList<Bilhete> getProximasViagens() {
+        ArrayList<Bilhete> lista = new ArrayList<>();
+        for (Bilhete bilhete : bilhetes) {
+            if (!bilhete.getEstado().equals("utilizado") && !bilhete.getEstado().equals("cancelado")) {
+                lista.add(bilhete);
+            }
+        }
+        return lista;
+    }
+
+    // Histórico de bilhetes: o contrário das próximas viagens
+    public ArrayList<Bilhete> getHistorico() {
+        ArrayList<Bilhete> lista = new ArrayList<>();
+        for (Bilhete bilhete : bilhetes) {
+            if (bilhete.getEstado().equals("utilizado") || bilhete.getEstado().equals("cancelado")) {
+                lista.add(bilhete);
+            }
+        }
+        return lista;
+    }
+
+    //endregion
+
+    // Dados de exemplo (mais tarde vêm da API)
+    private void gerarVoos() {
+
+        voos.add(new Voo(1, 1, 5, 4, "TP1940",
+                "2026-10-29 08:00:00", "2026-10-29 09:00:00",
+                "2026-10-29 08:00:00", "2026-10-29 09:00:00",
+                "a embarcar", "A12", 49.99, "LIS", "OPO"));
+
+        // ... os outros 13 voos, iguais aos que tinhas ...
+    }
 }

@@ -16,7 +16,7 @@ android {
     defaultConfig {
         applicationId = "com.example.skyskync_mobile"
         minSdk = 27
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 

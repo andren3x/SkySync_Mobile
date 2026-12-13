@@ -36,7 +36,7 @@ public class DetalheVooActivity extends AppCompatActivity {
 
         int id = getIntent().getIntExtra(DETALHEVOO, 0);
 
-        voo = SingletonGestorSkySync.getInstance().getVoo(id);
+        voo = SingletonGestorSkySync.getInstance(this).getVoo(id);
 
         if(voo != null){
             apresentarVoo();

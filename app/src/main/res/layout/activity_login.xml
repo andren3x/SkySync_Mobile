@@ -72,7 +72,7 @@
         android:layout_height="wrap_content"
         android:ems="10"
         android:inputType="textPassword"
-        android:text="21231231231"/>
+        android:text="12345678"/>
 
     <Button
         android:id="@+id/btn_entrar"

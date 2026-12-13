@@ -46,8 +46,8 @@ public class BilheteFragment extends Fragment {
     private void configurarRecyclerView() {
 
         // obter os bilhetes, já divididos pelo singleton
-        proximosVoos = SingletonGestorSkySync.getInstance().getProximasViagens();
-        historico = SingletonGestorSkySync.getInstance().getHistorico();
+        proximosVoos = SingletonGestorSkySync.getInstance(requireContext()).getProximasViagens();
+        historico = SingletonGestorSkySync.getInstance(requireContext()).getHistorico();
 
         // definir a ação do listener do fragmento
         listener = new ListaBilhetesRecyclerAdaptador.OnBilheteClickListener() {
