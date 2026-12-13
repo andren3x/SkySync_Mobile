@@ -1,179 +1,101 @@
 package com.example.skyskync_mobile.modelo;
 
-import java.util.ArrayList;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.widget.Toast;
 
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+import com.example.skyskync_mobile.listeners.LoginListener;
+import com.example.skyskync_mobile.utils.SkySyncJsonParse;
 
-// O Singleton retem toda a informação
+import org.json.JSONException;
+import org.json.JSONObject;
+
 public class SingletonGestorSkySync {
 
-    // 1. Atributos
-    // Lista de voos
-    private ArrayList<Voo> voos;
-    private ArrayList<Bilhete> bilhetes;
-
-
-    // static: não deixa ser instânciado e é uma instância partilhada por toda a app
+    // static não deixa ser instanciado
     private static SingletonGestorSkySync instance;
 
+    private static RequestQueue volleyQueue = null;
 
-    //2.CONTRUTORES
-    // Este é o construtor da classe
-    // SingletonGestorLivros classe responsavel por gerir os dados dos livros (adiciona, remove, lista)
-    // Construtor, ao ser private impede que se faça new SingletonGestorLivros();
-    private SingletonGestorSkySync(){
-        voos = new ArrayList<>(); // Cria um lista vazia de voos
-        gerarVoos(); // eche-a com os voos do metodo
-
-        bilhetes = new ArrayList<>();
-        //gerarBilhetes();
-    }
-
-
-
-    //3. Porta de acesso única
-    // synchronized garante que, se duas partes da app chamarem ao mesmo tempo, não se criam dois gestores por acidente
-    // Garante uma unica instância (synchronized é thread-safe)
-    // devolve sempre a mesma instância unica e nunca cria uma nova
-    public static synchronized SingletonGestorSkySync getInstance(){
-        if(instance == null)
-            instance = new SingletonGestorSkySync();
+    // torna num Singleton
+    // garante uma única instância
+    // synchronized é thread-safe
+    public static synchronized SingletonGestorSkySync getInstance(Context context) {
+        if (instance == null)
+            instance = new SingletonGestorSkySync(context);
+        volleyQueue = Volley.newRequestQueue(context);
         return instance;
     }
 
-
-
-    // 3.COPIAS
-
-    //Devolve uma cópia, assim fora da classe não altera diretamente a lista;
-    public ArrayList<Voo> getVoos() {
-
-        return new ArrayList<>(voos);
+    // construtor, ao ser private impede que se faça new SingletonGestorSkySync();
+    private SingletonGestorSkySync(Context context) {
+        // aqui vão ficar as listas e o BDHelper (ex: bilhetes) quando forem criados
     }
 
 
-    //procura um voo pelo id
-    public Voo getVoo(int id) {
-        for (Voo voo : voos) {          // percorre os voos, um a um
-            if (voo.getId() == id) {
-                return voo;
+    //region Endereço da API e Token (SharedPreferences)
+
+    // monta o endereço da API com o IP guardado no ecrã de configuração (ApiActivity)
+    private String getEnderecoAPI(Context context) {
+        SharedPreferences shared = context.getSharedPreferences("DADOS_USER", Context.MODE_PRIVATE);
+        String ip = shared.getString("IP_SERVIDOR", "10.0.2.2");
+        return "http://" + ip + "/skysync/backend/web/api/";
+    }
+
+    // token guardado pela MenuMainActivity depois do login
+    private String getToken(Context context) {
+        SharedPreferences shared = context.getSharedPreferences("DADOS_USER", Context.MODE_PRIVATE);
+        return shared.getString("TOKEN", "");
+    }
+
+    //endregion
+
+
+    //region Acesso API
+
+    // POST .../api/users/login   body: { "username": "...", "password": "..." }
+    public void loginAPI(final String username, final String password, final Context context, final LoginListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            // construir um objeto do tipo Json para colocar os dados do login
+            JSONObject body = new JSONObject();
+            try {
+                body.put("username", username);
+                body.put("password", password);
+
+                // 2º efetuar o pedido http
+                JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST, getEnderecoAPI(context) + "users/login", body, new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+                        String token = SkySyncJsonParse.parserJsonLogin(jsonObject.toString());
+                        // informar a LoginActivity
+                        if (listener != null)
+                            listener.onValidateLogin(token);
+                    }
+
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        Toast.makeText(context, "Erro no login", Toast.LENGTH_SHORT).show();
+                    }
+
+                });
+
+                volleyQueue.add(req);
+
+            } catch (JSONException e) {
+                throw new RuntimeException(e);
             }
         }
-        return null;
     }
 
-
-    // Próximas viagens: bilhetes ainda por usar (pago ou reservado)
-    public ArrayList<Bilhete> getProximasViagens() {
-        ArrayList<Bilhete> lista = new ArrayList<>();       // cria uma lista vazia
-        for (Bilhete bilhete : bilhetes) {            // percorre todos os bilhetes
-            if (!bilhete.getEstado().equals("utilizado") && !bilhete.getEstado().equals("cancelado")) {
-                lista.add(bilhete);           // se nao está utilizado ou cancelado adiciona à lista das proximas viagens
-            }
-        }
-        return lista;
-    }
-
-
-    // Histórico de bilhetes, o contrario das proximas viagens
-    public ArrayList<Bilhete> getHistorico() {
-        ArrayList<Bilhete> lista = new ArrayList<>();
-        for (Bilhete bilhete : bilhetes) {
-            if (bilhete.getEstado().equals("utilizado") || bilhete.getEstado().equals("cancelado")) {
-                lista.add(bilhete);
-            }
-        }
-        return lista;
-    }
-
-
-
-
-    // Dados de exemplo (mais tarde vêm da API)
-    // Dados de exemplo (mais tarde vêm da API)
-    private void gerarVoos() {
-
-        voos.add(new Voo(1, 1, 5, 4, "TP1940",
-                "2026-10-29 08:00:00", "2026-10-29 09:00:00",
-                "2026-10-29 08:00:00", "2026-10-29 09:00:00",
-                "a embarcar", "A12", 49.99, "LIS", "OPO"));
-
-        voos.add(new Voo(2, 1, 4, 2, "AF1025",
-                "2026-10-29 08:45:00", "2026-10-29 12:15:00",
-                "2026-10-29 09:30:00", "2026-10-29 13:00:00",
-                "atrasado", "B08", 119.99, "LIS", "CDG"));
-
-        voos.add(new Voo(3, 1, 4, 2, "IB3101",
-                "2026-10-29 09:20:00", "2026-10-29 11:45:00",
-                "2026-10-29 09:20:00", "2026-10-29 11:45:00",
-                "agendado", "B12", 79.99, "LIS", "MAD"));
-
-        voos.add(new Voo(4, 1, 5, 4, "BA501",
-                "2026-10-29 10:05:00", "2026-10-29 12:40:00",
-                "2026-10-29 10:05:00", "2026-10-29 12:40:00",
-                "agendado", "C21", 99.99, "LIS", "LHR"));
-
-        voos.add(new Voo(5, 1, 4, 2, "TP1689",
-                "2026-10-29 10:30:00", "2026-10-29 12:15:00",
-                "2026-10-29 10:30:00", "2026-10-29 12:15:00",
-                "cancelado", "A11", 69.99, "LIS", "FNC"));
-
-        voos.add(new Voo(6, 1, 5, 4, "TP842",
-                "2026-10-29 11:15:00", "2026-10-29 15:05:00",
-                "2026-10-29 11:15:00", "2026-10-29 15:05:00",
-                "agendado", "B03", 109.99, "LIS", "FCO"));
-
-        voos.add(new Voo(7, 1, 4, 2, "S4121",
-                "2026-10-29 12:20:00", "2026-10-29 14:40:00",
-                "2026-10-29 12:20:00", "2026-10-29 14:40:00",
-                "agendado", null, 89.99, "LIS", "PDL"));
-
-        voos.add(new Voo(8, 1, 5, 4, "TP1952",
-                "2026-10-29 13:50:00", "2026-10-29 14:45:00",
-                "2026-10-29 14:20:00", "2026-10-29 15:15:00",
-                "atrasado", "A07", 54.99, "LIS", "OPO"));
-
-        voos.add(new Voo(9, 1, 5, 4, "TP1941",
-                "2026-10-29 07:10:00", "2026-10-29 08:05:00",
-                "2026-10-29 07:10:00", "2026-10-29 08:05:00",
-                "aterrou", "A04", 49.99, "OPO", "LIS"));
-
-        voos.add(new Voo(10, 1, 4, 2, "BA500",
-                "2026-10-29 06:30:00", "2026-10-29 09:10:00",
-                "2026-10-29 06:30:00", "2026-10-29 09:10:00",
-                "aterrou", "C18", 99.99, "LHR", "LIS"));
-
-        voos.add(new Voo(11, 1, 5, 4, "IB3100",
-                "2026-10-29 08:00:00", "2026-10-29 08:30:00",
-                "2026-10-29 08:40:00", "2026-10-29 09:10:00",
-                "atrasado", "B05", 79.99, "MAD", "LIS"));
-
-        voos.add(new Voo(12, 1, 4, 2, "TP1690",
-                "2026-10-29 09:00:00", "2026-10-29 10:45:00",
-                "2026-10-29 09:00:00", "2026-10-29 10:45:00",
-                "agendado", "A09", 69.99, "FNC", "LIS"));
-
-        voos.add(new Voo(13, 1, 5, 4, "AF1024",
-                "2026-10-29 09:40:00", "2026-10-29 11:15:00",
-                "2026-10-29 09:40:00", "2026-10-29 11:15:00",
-                "cancelado", null, 119.99, "CDG", "LIS"));
-
-        voos.add(new Voo(14, 1, 4, 2, "S4120",
-                "2026-10-29 10:20:00", "2026-10-29 12:35:00",
-                "2026-10-29 10:20:00", "2026-10-29 12:35:00",
-                "agendado", "A02", 89.99, "PDL", "LIS"));
-    }
-
-    /*
-    private void gerarBilhetes() {
-
-        bilhetes.add(new Bilhete(1, 1, 2, "SKY-7Q4M2", "pago", "2026-10-20 10:00:00",
-                "2026-10-28 08:00:00", true, 133.50));
-        bilhetes.add(new Bilhete(2, 2, 2, "SKY-8K2L1", "pago", "2026-10-20 10:00:00",
-                null, false, 98.50));
-        bilhetes.add(new Bilhete(3, 1, 1, "SKY-1A2B3", "utilizado", "2026-08-10 12:00:00",
-                "2026-09-01 18:00:00", true, 49.99));
-        bilhetes.add(new Bilhete(4, 1, 1, "SKY-9Z8Y7", "cancelado", "2026-07-01 09:00:00",
-                null, false, 49.99));
-    }
-*/
+    //endregion
 }

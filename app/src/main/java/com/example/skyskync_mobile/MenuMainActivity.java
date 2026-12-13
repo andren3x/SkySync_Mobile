@@ -1,5 +1,7 @@
 package com.example.skyskync_mobile;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.provider.ContactsContract;
 import android.view.Menu;
@@ -26,6 +28,8 @@ public class MenuMainActivity extends AppCompatActivity {
 
     private ActivityMenuMainBinding binding;
     public final static String USERNAME = "USERNAME";
+
+    public static final String TOKEN = "TOKEN";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,18 +75,31 @@ public class MenuMainActivity extends AppCompatActivity {
     }
 
     private void carregarCabecalho() {
-        // email recebido no intent proveniente da LoginActivity
-        String username = getIntent().getStringExtra("USERNAME");
-        View headerView;
+        // username e token recebidos no intent proveniente da LoginActivity
+        String username = getIntent().getStringExtra(USERNAME);
+        String token = getIntent().getStringExtra(TOKEN);
+
+        // acedo à Shared (ficheiro DADOS_USER)
+        SharedPreferences shared = getSharedPreferences("DADOS_USER", Context.MODE_PRIVATE);
         if (username != null) {
-            if (binding.navigationView.getHeaderCount() > 0) {
-                // tenho de aceder ao navigationView para depois de obter o header
-                headerView = binding.navigationView.getHeaderView(0);
-                // a classe binding gerada para o layout nav_header_main => navHeaderMainBinding
-                NavHeaderMainBinding headerBinding = NavHeaderMainBinding.bind(headerView);
-                // a partir do headerBinding consigo aceder aos componentes que tenho nesse layout
-                headerBinding.tvUsername.setText(username);
-            }
+            // veio do login: abrir em modo de edição para gravar o username e o token
+            SharedPreferences.Editor editor = shared.edit();
+            editor.putString(USERNAME, username);
+            editor.putString(TOKEN, token);
+            editor.apply();
+        } else {
+            // não veio no intent: vai buscar o último que ficou guardado
+            username = shared.getString(USERNAME, "Sem utilizador");
+        }
+
+        View headerView;
+        if (binding.navigationView.getHeaderCount() > 0) {
+            // tenho de aceder ao navigationView para depois obter o header
+            headerView = binding.navigationView.getHeaderView(0);
+            // a classe binding gerada para o layout nav_header_main => NavHeaderMainBinding
+            NavHeaderMainBinding headerBinding = NavHeaderMainBinding.bind(headerView);
+            // a partir do headerBinding consigo aceder aos componentes que tenho nesse layout
+            headerBinding.tvUsername.setText(username);
         }
     }
 
@@ -135,5 +152,6 @@ public class MenuMainActivity extends AppCompatActivity {
                 .replace(R.id.fragmentContainer, fragmento)
                 .commit();
     }
+
 
 }

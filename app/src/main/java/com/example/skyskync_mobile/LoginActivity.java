@@ -2,8 +2,8 @@ package com.example.skyskync_mobile;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Patterns;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,11 +12,13 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.skyskync_mobile.databinding.ActivityLoginBinding;
+import com.example.skyskync_mobile.listeners.LoginListener;
+import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 
-public class LoginActivity extends AppCompatActivity {
+public class LoginActivity extends AppCompatActivity implements LoginListener {   // (1)
 
-    private static final  int CRIAR_LIVRO = 1;
     private ActivityLoginBinding binding;
+    private String username;                                                      // (2)
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,7 +50,7 @@ public class LoginActivity extends AppCompatActivity {
 
     public void onClickEntrar(View view) {
 
-        String email = binding.etUsername.getText().toString();
+        username = binding.etUsername.getText().toString();
         String password = binding.etPassword.getText().toString();
 
 
@@ -57,11 +59,24 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        Intent intent = new Intent(this, MenuMainActivity.class);
-        intent.putExtra(MenuMainActivity.USERNAME, email);
-        startActivity(intent);
-        finish();
+        // pedido à API: é enviada a activity como listener => this         (3)
+        // (o menu só abre quando a API responder, no onValidateLogin)
+        // o primeiro this é o Context, e o segundo é o LoginListener
+        SingletonGestorSkySync.getInstance(getApplicationContext()).loginAPI(username, password, this, this);
+    }
 
+    // chamado pelo Singleton quando a API responde ao login                (4)
+    @Override
+    public void onValidateLogin(String token) {
+        if (token != null) {
+            Intent intent = new Intent(this, MenuMainActivity.class);
+            intent.putExtra(MenuMainActivity.USERNAME, username);
+            intent.putExtra(MenuMainActivity.TOKEN, token);
+            startActivity(intent);
+            finish();
+        } else {
+            Toast.makeText(this, "Username ou password errados", Toast.LENGTH_SHORT).show();
+        }
     }
 
     // password com pelo menos 4 caracteres?
