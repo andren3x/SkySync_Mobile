@@ -87,7 +87,8 @@
             <Spinner
                 android:id="@+id/spTipoDocumento"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:entries="@array/tipos_documento" />
 
         </LinearLayout>
 
@@ -133,8 +134,8 @@
             <Spinner
                 android:id="@+id/spNacionalidade"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
+                android:layout_height="wrap_content"
+                android:entries="@array/nacionalidades" />
         </LinearLayout>
 
         <LinearLayout

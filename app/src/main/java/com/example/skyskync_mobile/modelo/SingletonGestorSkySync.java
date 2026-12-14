@@ -12,6 +12,7 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 import com.example.skyskync_mobile.listeners.LoginListener;
+import com.example.skyskync_mobile.listeners.RegistoListener;
 import com.example.skyskync_mobile.utils.SkySyncJsonParse;
 import java.util.ArrayList;
 
@@ -49,7 +50,6 @@ public class SingletonGestorSkySync {
 
     }
 
-
     //region Endereço da API e Token (SharedPreferences)
 
     // monta o endereço da API com o IP guardado no ecrã de configuração (ApiActivity)
@@ -68,56 +68,6 @@ public class SingletonGestorSkySync {
     //endregion
 
 
-    //region Acesso API
-
-    // POST .../api/users/login   body: { "username": "...", "password": "..." }
-    public void loginAPI(final String username, final String password, final Context context, final LoginListener listener) {
-        // primeiro ver se temos internet
-        if (!SkySyncJsonParse.isConnectionInternet(context)) {
-            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
-        } else {
-            // construir um objeto do tipo Json para colocar os dados do login
-            JSONObject body = new JSONObject();
-            try {
-                body.put("username", username);
-                body.put("password", password);
-
-                // 2º efetuar o pedido http
-                JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST, getEnderecoAPI(context) + "users/login", body, new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject jsonObject) {
-                        String token = SkySyncJsonParse.parserJsonLogin(jsonObject.toString());
-                        // informar a LoginActivity
-                        if (listener != null)
-                            listener.onValidateLogin(token);
-                    }
-
-                }, new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError volleyError) {
-                        String erro = "Erro no login";
-                        if (volleyError.networkResponse != null) {
-                            // a API respondeu, mas com um código de erro (404, 500...)
-                            erro += " (" + volleyError.networkResponse.statusCode + ")";
-                        } else {
-                            // o pedido nem chegou à API
-                            erro += ": " + volleyError.toString();
-                        }
-                        Toast.makeText(context, erro, Toast.LENGTH_LONG).show();
-                    }
-                });
-
-
-                volleyQueue.add(req);
-
-
-            } catch (JSONException e) {
-                throw new RuntimeException(e);
-            }
-        }
-    }
-
-    //endregion
 
     //region Dados em memória (voos e bilhetes)
 
@@ -170,4 +120,104 @@ public class SingletonGestorSkySync {
 
         // ... os outros 13 voos, iguais aos que tinhas ...
     }
+
+
+    //region Acesso API
+
+    // POST .../api/users/login   body: { "username": "...", "password": "..." }
+    public void loginAPI(final String username, final String password, final Context context, final LoginListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            // construir um objeto do tipo Json para colocar os dados do login
+            JSONObject body = new JSONObject();
+            try {
+                body.put("username", username);
+                body.put("password", password);
+
+                // 2º efetuar o pedido http
+                JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST, getEnderecoAPI(context) + "users/login", body, new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+                        String token = SkySyncJsonParse.parserJsonLogin(jsonObject.toString());
+                        // informar a LoginActivity
+                        if (listener != null)
+                            listener.onValidateLogin(token);
+                    }
+
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        String erro = "Erro no login";
+                        if (volleyError.networkResponse != null) {
+                            // a API respondeu, mas com um código de erro (404, 500...)
+                            erro += " (" + volleyError.networkResponse.statusCode + ")";
+                        } else {
+                            // o pedido nem chegou à API
+                            erro += ": " + volleyError.toString();
+                        }
+                        Toast.makeText(context, erro, Toast.LENGTH_LONG).show();
+                    }
+                });
+
+
+                volleyQueue.add(req);
+
+
+            } catch (JSONException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
+    // POST .../api/users/registo   (sem token)
+    public void registoAPI(final Passageiro p, final String username, final String password,
+                           final Context context, final RegistoListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            // construir um objeto do tipo Json para colocar os dados do passageiro
+            JSONObject body = new JSONObject();
+            try {
+                // dados da conta (user)
+                body.put("username", username);
+                body.put("password", password);
+                // dados do passageiro (vêm do objeto)
+                body.put("email", p.getEmail());
+                body.put("nome", p.getNome());
+                body.put("tipo_documento", p.getTipo_documento());
+                body.put("numero_documento", p.getNumero_documento());
+                body.put("nacionalidade", p.getNacionalidade());
+                body.put("contacto", p.getContacto());
+                //2º efetuar o pedido http
+
+                JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST, getEnderecoAPI(context) + "users/registo", body, new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+                        // conta criada: informar a RegistoActivity
+                        if (listener != null)
+                            listener.onRegisto();
+                    }
+
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        // 422: username/email já registado ou dados em falta
+                        Toast.makeText(context, "Não foi possível criar a conta. Verifique os dados.", Toast.LENGTH_SHORT).show();
+                    }
+
+                });
+
+                volleyQueue.add(req);
+
+            } catch (JSONException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
+    //endregion
+
 }

@@ -1,4 +1,16 @@
 <resources>
+    <string-array name="tipos_documento">
+        <item>cc</item>
+        <item>passaporte</item>
+        <item>outro</item>
+    </string-array>
+
+    <string-array name="nacionalidades">
+        <item>Portuguesa</item>
+        <item>Espanhola</item>
+        <item>Francesa</item>
+        <item>Brasileira</item>
+    </string-array>
     <string name="app_name">SkySkync_Mobile</string>
     <string name="btn_Entrar">Entrar</string>
     <string name="btn_entrarSemConta">Continuar sem conta</string>
