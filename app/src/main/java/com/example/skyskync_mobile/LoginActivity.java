@@ -53,12 +53,10 @@ public class LoginActivity extends AppCompatActivity implements LoginListener { 
         username = binding.etUsername.getText().toString();
         String password = binding.etPassword.getText().toString();
 
-
         if(!isPasswordValida(password)){
             binding.etPassword.setError("Password Incorreta");
             return;
         }
-
         // pedido à API: é enviada a activity como listener => this         (3)
         // (o menu só abre quando a API responder, no onValidateLogin)
         // o primeiro this é o Context, e o segundo é o LoginListener

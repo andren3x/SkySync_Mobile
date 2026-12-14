@@ -106,8 +106,7 @@ public class SingletonGestorSkySync {
                         Toast.makeText(context, erro, Toast.LENGTH_LONG).show();
                     }
                 });
-                // o login demora mais do que os outros pedidos (verificação da password): espera até 10 segundos
-                req.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1));
+
 
                 volleyQueue.add(req);
 
