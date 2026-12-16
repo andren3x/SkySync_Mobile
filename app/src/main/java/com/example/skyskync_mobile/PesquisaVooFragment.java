@@ -14,6 +14,7 @@ import android.widget.Toast;
 
 import com.example.skyskync_mobile.adaptadores.ListaVoosRecyclerAdaptador;
 import com.example.skyskync_mobile.databinding.FragmentPesquisaVooBinding;
+import com.example.skyskync_mobile.listeners.VooListener;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 import com.example.skyskync_mobile.modelo.Voo;
 
@@ -21,7 +22,7 @@ import java.util.ArrayList;
 
 
 
-public class PesquisaVooFragment extends Fragment {
+public class PesquisaVooFragment extends Fragment implements VooListener {
 
     private FragmentPesquisaVooBinding binding;
 
@@ -42,13 +43,21 @@ public class PesquisaVooFragment extends Fragment {
 
 
         configurarRecyclerView();
+
+        binding.btnPesquisar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pesquisarVoos();
+            }
+        });
+
         return binding.getRoot();
     }
 
     private void configurarRecyclerView() {
 
-        // obter os voos
-        voos = SingletonGestorSkySync.getInstance(requireContext()).getVoos();
+        // a lista começa vazia, os voos vêm da API quando se carrega em Pesquisar
+        voos = new ArrayList<>();
 
         // definir a ação do listener do fragmento
         listener = new ListaVoosRecyclerAdaptador.OnVooClickListener() {
@@ -61,6 +70,7 @@ public class PesquisaVooFragment extends Fragment {
             }
         };
 
+
         // inicializar o adaptador com a lista e o listener
         adaptador = new ListaVoosRecyclerAdaptador(voos, listener);
         // definir a forma como os livros são apresentados => lista
@@ -70,5 +80,21 @@ public class PesquisaVooFragment extends Fragment {
 
     }
 
+
+    // lê a data e faz o pedido à API através do singleton
+    private void pesquisarVoos() {
+        String data = binding.etData.getText().toString().trim();   // formato AAAA-MM-DD
+
+        SingletonGestorSkySync.getInstance(requireContext())
+                .pesquisarVoosAPI(data, requireContext(), this);
+    }
+
+
+    @Override
+    public void onRefreshListaVoos(ArrayList<Voo> voos) {
+
+        adaptador.atualizarLista(voos);
+        binding.tvResultados.setText(voos.size() + " voos encontrados · preço por passageiro");
+    }
 
 }

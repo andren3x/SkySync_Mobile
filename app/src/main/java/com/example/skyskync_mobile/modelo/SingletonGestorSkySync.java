@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.widget.Toast;
 
-import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -38,9 +37,11 @@ public class SingletonGestorSkySync {
     // garante uma única instância
     // synchronized é thread-safe
     public static synchronized SingletonGestorSkySync getInstance(Context context) {
-        if (instance == null)
+        if (instance == null){
             instance = new SingletonGestorSkySync(context);
-        volleyQueue = Volley.newRequestQueue(context);
+            volleyQueue = Volley.newRequestQueue(context);
+        }
+
         return instance;
     }
 
@@ -48,10 +49,8 @@ public class SingletonGestorSkySync {
     private SingletonGestorSkySync(Context context) {
         // aqui vão ficar as listas e o BDHelper (ex: bilhetes) quando forem criados
         voos = new ArrayList<>();   // cria uma lista vazia de voos
-        gerarVoos();                // enche-a com os voos de exemplo (mais tarde vêm da API)
 
         bilhetes = new ArrayList<>();
-        //gerarBilhetes();
 
     }
 
@@ -114,17 +113,6 @@ public class SingletonGestorSkySync {
     }
 
     //endregion
-
-    // Dados de exemplo (mais tarde vêm da API)
-    private void gerarVoos() {
-
-        voos.add(new Voo(1, 1, 5, 4, "TP1940",
-                "2026-10-29 08:00:00", "2026-10-29 09:00:00",
-                "2026-10-29 08:00:00", "2026-10-29 09:00:00",
-                "a embarcar", "A12", 49.99, "LIS", "OPO"));
-
-        // ... os outros 13 voos, iguais aos que tinhas ...
-    }
 
 
     //region Acesso API
