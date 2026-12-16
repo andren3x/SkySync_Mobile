@@ -17,6 +17,8 @@ public class PerfilFragment extends Fragment implements PerfilListener {
 
     private FragmentPerfilBinding binding;
 
+    private Passageiro passageiro;
+
     public PerfilFragment() {
         // Required empty public constructor
     }
@@ -29,13 +31,46 @@ public class PerfilFragment extends Fragment implements PerfilListener {
         // (pedido assíncrono: os campos só são preenchidos no onRefreshPerfil)
         SingletonGestorSkySync.getInstance(requireContext()).getPerfilAPI(requireContext(), this);
 
+        binding.btnGuardar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                guardarAlteracoes();
+            }
+        });
+
         return binding.getRoot();
+    }
+
+
+    private void guardarAlteracoes() {
+        // ainda não chegaram os dados da API
+        if (passageiro == null) {
+            return;
+        }
+
+        if (binding.etNome.getText().toString().isEmpty()) {
+            binding.etNome.setError("Nome obrigatório");
+            return;
+        }
+
+        // atualizar o objeto com o que está no ecrã (setters do modelo Passageiro)
+        passageiro.setNome(binding.etNome.getText().toString());
+        passageiro.setEmail(binding.etEmail.getText().toString());
+        passageiro.setTipo_documento(binding.spTipoDocumento.getSelectedItem().toString());
+        passageiro.setNumero_documento(binding.etNumDocumento.getText().toString());
+        passageiro.setNacionalidade(binding.spNacionalidade.getSelectedItem().toString());
+        passageiro.setContacto(binding.etContacto.getText().toString());
+
+        // pedido à API: o fragmento é o listener => this
+        SingletonGestorSkySync.getInstance(requireContext()).editarPerfilAPI(passageiro, requireContext(), this);
     }
 
     // chamado pelo Singleton quando chegam os dados do perfil
     @Override
     public void onRefreshPerfil(Passageiro passageiro, String username) {
         if (passageiro != null) {
+
+            this.passageiro = passageiro;   //  guardamos o passageiro para mais tarde se quisermos atualizr no botão 'Guardar Alterações'
             // cabeçalho
             binding.tvNomeCabecalho.setText(passageiro.getNome());
             binding.tvEmailCabecalho.setText(passageiro.getEmail());
