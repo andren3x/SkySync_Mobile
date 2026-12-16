@@ -4,6 +4,8 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 
+import com.example.skyskync_mobile.modelo.Aeroporto;
+import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.Passageiro;
 import com.example.skyskync_mobile.modelo.TipoBagagem;
 import com.example.skyskync_mobile.modelo.Voo;
