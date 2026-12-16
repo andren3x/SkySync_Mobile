@@ -232,8 +232,5 @@
             app:backgroundTint="@color/azul_escuro"
             app:cornerRadius="8dp" />
 
-
-
-        <!-- ===== BLOCO 7: Terminar sessão ===== -->
     </LinearLayout>
 </ScrollView>
