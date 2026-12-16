@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 
+import com.example.skyskync_mobile.modelo.Aeroporto;
 import com.example.skyskync_mobile.modelo.Passageiro;
 import com.example.skyskync_mobile.modelo.Voo;
 import org.json.JSONArray;
@@ -104,5 +105,29 @@ public class SkySyncJsonParse {
         }
 
         return voos;
+    }
+
+
+    // recebe a lista de aeroportos da API e transforma em ArrayList<Aeroporto>
+    public static ArrayList<Aeroporto> parserJsonAeroportos(JSONArray listaAeroportos) {
+
+        ArrayList<Aeroporto> aeroportos = new ArrayList<>();
+
+        try {
+            for (int i = 0; i < listaAeroportos.length(); i++) {
+
+                JSONObject aeroportoJson = listaAeroportos.getJSONObject(i);
+
+                int id = aeroportoJson.getInt("id");
+                String nome = aeroportoJson.getString("nome");
+                String codigo = aeroportoJson.getString("codigo_iata");
+
+                aeroportos.add(new Aeroporto(id, nome, codigo));
+            }
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
+
+        return aeroportos;
     }
 }
