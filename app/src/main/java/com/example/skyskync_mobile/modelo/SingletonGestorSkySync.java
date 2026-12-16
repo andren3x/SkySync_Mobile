@@ -210,6 +210,8 @@ public class SingletonGestorSkySync {
 
                 });
 
+                // Onde o pedido é enviado. Até aqui o pedido é apenas montado
+
                 volleyQueue.add(req);
 
             } catch (JSONException e) {
