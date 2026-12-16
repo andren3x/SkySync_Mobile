@@ -127,9 +127,6 @@ public class MenuMainActivity extends AppCompatActivity {
         if (id == R.id.navPerfil) {
             binding.toolbar.setTitle(menuItem.getTitle());
             carregarFragmento(new PerfilFragment());
-
-            SingletonGestorSkySync.getInstance(getApplicationContext()).perfilAPI(this, this);
-
             Toast.makeText(this, "Menu Perfil", Toast.LENGTH_SHORT).show();
 
         } else if (id == R.id.navPesquisa){
@@ -179,10 +176,6 @@ public class MenuMainActivity extends AppCompatActivity {
                 .setReorderingAllowed(true)
                 .replace(R.id.fragmentContainer, fragmento)
                 .commit();
-    }
-
-    public void onRefreshPerfil(Passageiro passageiro, String username){
-
     }
 
 }
