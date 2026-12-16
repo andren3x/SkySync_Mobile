@@ -12,6 +12,7 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 import com.example.skyskync_mobile.listeners.LoginListener;
+import com.example.skyskync_mobile.listeners.PerfilListener;
 import com.example.skyskync_mobile.listeners.RegistoListener;
 import com.example.skyskync_mobile.utils.SkySyncJsonParse;
 import java.util.ArrayList;
@@ -221,39 +222,34 @@ public class SingletonGestorSkySync {
     }
 
 
-    public void perfilAPI(final Context context, final RegistoListener listener) {
+    // GET .../api/users/perfil?access-token=...
+    public void getPerfilAPI(final Context context, final PerfilListener listener) {
         // primeiro ver se temos internet
         if (!SkySyncJsonParse.isConnectionInternet(context)) {
             Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
         } else {
+            JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET,
+                    getEnderecoAPI(context) + "users/perfil?access-token=" + getToken(context),
+                    null, new Response.Listener<JSONObject>() {
+                @Override
+                public void onResponse(JSONObject jsonObject) {
+                    Passageiro passageiro = SkySyncJsonParse.parserJsonPerfil(jsonObject.toString());
+                    String username = jsonObject.optString("username");
 
-            try {
-
-                JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, getEnderecoAPI(context) + "users/perfil", null, new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject jsonObject) {
-
-                        if (listener != null)
-                            listener.onPerfil();
-                    }
-
-                }, new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError volleyError) {
-
-                    }
-
-                });
-
-                // Onde o pedido é enviado. Até aqui o pedido é apenas montado
-
-                volleyQueue.add(req);
-
-            } catch (JSONException e) {
-                throw new RuntimeException(e);
-            }
+                    // o fragmento que se registou como listener preenche os campos
+                    if (listener != null)
+                        listener.onRefreshPerfil(passageiro, username);
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError volleyError) {
+                    Toast.makeText(context, "Erro ao carregar o perfil", Toast.LENGTH_SHORT).show();
+                }
+            });
+            volleyQueue.add(req);
         }
     }
+
     //endregion
 
 }
