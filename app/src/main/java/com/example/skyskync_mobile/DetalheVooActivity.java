@@ -51,9 +51,9 @@ public class DetalheVooActivity extends AppCompatActivity {
         // Primeiro Cartão
         binding.tvOrigem.setText(voo.getOrigem());
         binding.tvDestino.setText(voo.getDestino());
-        binding.tvPartida.setText(voo.getHora_partida());
+        binding.tvPartida.setText(voo.getHora_partida_prevista());
         binding.tvEscalas.setText("Voo tem 1 escala");
-        binding.tvChegada.setText(voo.getHora_chegada());
+        binding.tvChegada.setText(voo.getHora_chegada_prevista());
 
         // Segundo Cartão
         binding.tvEstado.setText(voo.getEstado());
@@ -63,21 +63,16 @@ public class DetalheVooActivity extends AppCompatActivity {
 
         //Terceiro Cartão
         binding.tvPercursoOrigem.setText(voo.getOrigem());
-        binding.tvPercursoOrigemHora.setText(voo.getHora_partida());
+        binding.tvPercursoOrigemHora.setText(voo.getHora_partida_prevista());
         // Escala de exemplo (mais tarde vem da API)
         binding.tvPercursoEscala.setText("1º Escala + Madrid ");
         binding.tvPercursoEscalaHora.setText("Chegada 13:05 · Partida 14:20");
         binding.tvPercursoDestino.setText(voo.getDestino());
-        binding.tvPercursoDestinoHora.setText("Chegada " + voo.getHora_chegada() +"");
+        binding.tvPercursoDestinoHora.setText("Chegada " + voo.getHora_chegada_prevista() +"");
 
         //Barra de baixo
         binding.tvNumPassageiros.setText("1 passageiro");
         binding.tvTotal.setText(voo.getPreco_base() + "");
-
-
-
-
-
 
     }
 

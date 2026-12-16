@@ -36,6 +36,16 @@ public class ListaVoosRecyclerAdaptador extends RecyclerView.Adapter<ListaVoosRe
         this.listener = listener;
     }
 
+
+    // atualizar a lista, chamado pelo fragmento quando chegam voos novos da API
+    public void atualizarLista(ArrayList<Voo> novosVoos) {
+        // troca a lista antiga pela nova
+        this.voos = novosVoos;
+        // avisa a RecyclerView que os dados mudaram, volta a desenhar as linhas
+        notifyDataSetChanged();
+    }
+
+
     //II
     // Cria visualmente uma nova linha, quando é necessária
     // Cada linha é o (item_lista_voo.xml → ItemVooBinding)
@@ -79,8 +89,8 @@ public class ListaVoosRecyclerAdaptador extends RecyclerView.Adapter<ListaVoosRe
         public void bind(Voo voo, OnVooClickListener listener) {
             binding.tvNumero.setText(voo.getNumero());
             binding.tvEstado.setText(voo.getEstado());
-            binding.tvPartida.setText(voo.getHora_partida().substring(11, 16));   // "08:00"
-            binding.tvChegada.setText(voo.getHora_chegada().substring(11, 16));   // "09:00"
+            binding.tvPartida.setText(voo.getHora_partida_prevista().substring(11, 16));   // "08:00"
+            binding.tvChegada.setText(voo.getHora_chegada_prevista().substring(11, 16));   // "09:00"
             binding.tvRota.setText(voo.getOrigem() + " → " + voo.getDestino());
             binding.tvPreco.setText(String.format(new Locale("pt", "PT"), "%.2f €", voo.getPreco_base()));
 

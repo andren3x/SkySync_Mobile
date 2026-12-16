@@ -97,7 +97,8 @@
             android:id="@+id/etUsername"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textEmailAddress"
+            android:inputType="text"
+            android:enabled="false"
             android:textColor="@color/azul_escuro"
             android:textSize="14sp" />
 
@@ -197,6 +198,12 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- ===== Espaço que empurra o "Terminar sessão" para o fundo ===== -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"/>
+
         <!-- ===== BLOCO 6: Guardar alterações ===== -->
         <Button
             android:id="@+id/btnGuardar"
@@ -225,26 +232,5 @@
             app:backgroundTint="@color/azul_escuro"
             app:cornerRadius="8dp" />
 
-        <!-- ===== Espaço que empurra o "Terminar sessão" para o fundo ===== -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:minHeight="24dp" />
-
-        <!-- ===== BLOCO 7: Terminar sessão ===== -->
-        <Button
-            android:id="@+id/btnTerminarSessao"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="Terminar sessão"
-            android:textAllCaps="false"
-            android:textColor="@color/azul_escuro"
-            app:backgroundTint="@color/branco"
-            app:cornerRadius="8dp"
-            app:strokeColor="@color/azul_escuro"
-            app:strokeWidth="1dp" />
     </LinearLayout>
 </ScrollView>
