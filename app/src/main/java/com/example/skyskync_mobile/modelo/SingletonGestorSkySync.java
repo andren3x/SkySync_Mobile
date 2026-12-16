@@ -9,6 +9,7 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 import com.example.skyskync_mobile.listeners.LoginListener;
@@ -16,7 +17,10 @@ import com.example.skyskync_mobile.listeners.PerfilListener;
 import com.example.skyskync_mobile.listeners.RegistoListener;
 import com.example.skyskync_mobile.utils.SkySyncJsonParse;
 import java.util.ArrayList;
+import com.example.skyskync_mobile.listeners.VooListener;
 
+
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -303,6 +307,42 @@ public class SingletonGestorSkySync {
         }
     }
 
+
+
+    // GET .../api/voos/pesquisar?dataPartida=2026-12-20
+    public void pesquisarVoosAPI(final String dataPartida, final Context context, final VooListener listener) {
+
+        // ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            // montar o endereço do pedido
+            String url = getEnderecoAPI(context) + "voos/pesquisar";
+            // só acrescenta a data se o utilizador a escreveu
+            if (!dataPartida.isEmpty())
+                url += "?dataPartida=" + dataPartida;
+
+            // efetuar o pedido http, a resposta é uma lista, GET
+            JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null, new Response.Listener<JSONArray>() {
+                @Override
+                public void onResponse(JSONArray jsonArray) {
+                    // converter o JSON em voos e guardar no singleton, o DetalheVooActivity vai buscá-los com o getVoo(id)
+                    voos = SkySyncJsonParse.parserJsonVoos(jsonArray);
+                    // 4º informar o fragmento
+                    if (listener != null)
+                        listener.onRefreshListaVoos(voos);
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError volleyError) {
+                    Toast.makeText(context, "Erro ao pesquisar voos", Toast.LENGTH_SHORT).show();
+                }
+            });
+
+            // colocar o pedido na fila do Volley (é aqui que é enviado)
+            volleyQueue.add(req);
+        }
+    }
 
     //endregion
 
