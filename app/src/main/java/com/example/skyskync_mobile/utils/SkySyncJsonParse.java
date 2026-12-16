@@ -5,6 +5,9 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 
 import com.example.skyskync_mobile.modelo.Passageiro;
+import com.example.skyskync_mobile.modelo.Voo;
+import org.json.JSONArray;
+import java.util.ArrayList;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -56,5 +59,50 @@ public class SkySyncJsonParse {
             throw new RuntimeException(e);
         }
         return passageiro;
+    }
+
+
+    // recebe a lista de voos da API e transforma em ArrayList<Voo>
+    public static ArrayList<Voo> parserJsonVoos(JSONArray listaVoos) {
+
+        // lista vazia onde vamos pondo os voos
+        ArrayList<Voo> voos = new ArrayList<>();
+
+        try {
+            // percorrer a lista, cada posição é um voo
+            for (int i = 0; i < listaVoos.length(); i++) {
+
+                // ir buscar o voo da posição i
+                JSONObject vooJson = listaVoos.getJSONObject(i);
+
+                // tirar cada campo pelo nome (o nome tem de ser igual ao da API)
+                int id = vooJson.getInt("id");
+                String numero = vooJson.getString("numero");
+                String origem = vooJson.getString("origem");
+                String destino = vooJson.getString("destino");
+                String partida = vooJson.getString("hora_partida_prevista");
+                String chegada = vooJson.getString("hora_chegada_prevista");
+                String estado = vooJson.getString("estado");
+                double preco = vooJson.getDouble("preco_base");
+
+                // a porta pode vir a null (voo ainda sem porta atribuída)
+                String porta = null;
+                if (!vooJson.isNull("porta"))
+                    porta = vooJson.getString("porta");
+
+                // criar o objeto Voo com os dados
+                // a API não envia os ids do avião e dos aeroportos => 0
+                // a pesquisa só tem horas previstas => usamos as mesmas nos dois sítios
+                Voo voo = new Voo(id, 0, 0, 0, numero, null, null, partida, chegada,
+                        estado, porta, preco, origem, destino);
+
+                // juntar à lista
+                voos.add(voo);
+            }
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
+
+        return voos;
     }
 }
