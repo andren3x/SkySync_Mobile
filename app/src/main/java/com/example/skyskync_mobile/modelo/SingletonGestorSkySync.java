@@ -9,14 +9,18 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
+import com.example.skyskync_mobile.listeners.CompraListener;   // NOVO
 import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.listeners.PerfilListener;
 import com.example.skyskync_mobile.listeners.RegistoListener;
+import com.example.skyskync_mobile.listeners.TiposBagagemListener;
 import com.example.skyskync_mobile.utils.SkySyncJsonParse;
 import java.util.ArrayList;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -24,6 +28,10 @@ public class SingletonGestorSkySync {
 
     private ArrayList<Voo> voos;
     private ArrayList<Bilhete> bilhetes;
+
+    private ArrayList<TipoBagagem> tipos;
+
+    private ArrayList<Bagagem> bagagens;   // NOVO: malas compradas (cada uma ligada a um bilhete)
 
     // static não deixa ser instanciado
     private static SingletonGestorSkySync instance;
@@ -48,6 +56,9 @@ public class SingletonGestorSkySync {
 
         bilhetes = new ArrayList<>();
         //gerarBilhetes();
+
+        tipos = new ArrayList<>();      // NOVO: começa vazia, é preenchida pelo getTiposBagagemAPI
+        bagagens = new ArrayList<>();   // NOVO: começa vazia, só tem malas depois de uma compra
 
     }
 
@@ -107,6 +118,26 @@ public class SingletonGestorSkySync {
             }
         }
         return lista;
+    }
+
+    // NOVO: adiciona à lista o bilhete que a API criou (chamado no comprarBilheteAPI)
+    public void adicionarBilhete(Bilhete bilhete) {
+        bilhetes.add(bilhete);
+    }
+
+    // NOVO: procura um tipo de bagagem pelo id (igual ao getVoo)
+    public TipoBagagem getTipoBagagem(int id) {
+        for (TipoBagagem tipo : tipos) {
+            if (tipo.getId() == id) {
+                return tipo;
+            }
+        }
+        return null;
+    }
+
+    // NOVO: adiciona a mala comprada à lista (chamado no comprarBilheteAPI)
+    public void adicionarBagagem(Bagagem bagagem) {
+        bagagens.add(bagagem);
     }
 
     //endregion
@@ -247,6 +278,108 @@ public class SingletonGestorSkySync {
                 }
             });
             volleyQueue.add(req);
+        }
+    }
+
+    //endregion
+
+    //region tipos-bagagem
+
+    // GET .../api/tipo-bagagems   (público, sem token)
+    // igual ao getAllLivrosAPI da ficha 8: a resposta é um JsonArray
+    public void getTiposBagagemAPI(final Context context, final TiposBagagemListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,
+                    getEnderecoAPI(context) + "tipo-bagagems",
+                    null, new Response.Listener<JSONArray>() {
+                @Override
+                public void onResponse(JSONArray jsonArray) {
+                    // converte o JsonArray em objetos java e guarda no singleton
+                    tipos = SkySyncJsonParse.parserJsonTiposBagagem(jsonArray);
+
+                    // a activity que se registou como listener configura a lista
+                    // envia uma cópia, para a "Sem bagagem" que a activity junta não entrar aqui
+                    if (listener != null)
+                        listener.onRefreshTiposBagagem(new ArrayList<>(tipos));
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError volleyError) {
+                    String erro = "Erro ao carregar os tipos de bagagem";
+                    if (volleyError.networkResponse != null) {
+                        // a API respondeu, mas com um código de erro (404, 500...)
+                        erro += " (" + volleyError.networkResponse.statusCode + ")";
+                    }
+                    Toast.makeText(context, erro, Toast.LENGTH_SHORT).show();
+                }
+            });
+            volleyQueue.add(req);
+        }
+    }
+
+    //endregion
+
+    //region Bilhete-Compra
+
+    // POST .../api/bilhetes/comprar?access-token=...   body: { "voo_id": 3, "tipo_bagagem_id": 2 }
+    // igual ao adicionarLivroAPI da ficha 8
+    // POST .../api/bilhetes/comprar?access-token=...   body: { "voo_id": 3, "tipo_bagagem_id": 2 }
+    // igual ao adicionarLivroAPI da ficha 8
+    public void comprarBilheteAPI(final int vooId, final int tipoBagagemId,
+                                  final Context context, final CompraListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            // construir um objeto do tipo Json com os dados da compra
+            JSONObject body = new JSONObject();
+            try {
+                body.put("voo_id", vooId);
+                // envia sempre o tipo escolhido (a de mão é a escolhida por defeito)
+                body.put("tipo_bagagem_id", tipoBagagemId);
+
+                // 2º efetuar o pedido http
+                JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST,
+                        getEnderecoAPI(context) + "bilhetes/comprar?access-token=" + getToken(context),
+                        body, new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+                        // a API devolve o bilhete criado na BD (com id, número e total calculados por ela)
+                        Bilhete bilhete = SkySyncJsonParse.parserJsonBilhete(jsonObject.toString());
+                        adicionarBilhete(bilhete);
+
+                        // guarda também a bagagem do tipo escolhido (também a de mão),
+                        // ligada ao id do bilhete que a API criou
+                        TipoBagagem tipo = getTipoBagagem(tipoBagagemId);
+                        if (tipo != null)
+                            adicionarBagagem(new Bagagem(0, bilhete.getId(), tipo.getId(),
+                                    tipo.getPeso_maximo(), tipo.getPreco()));
+
+                        // informar a CompraActivity
+                        if (listener != null)
+                            listener.onCompraConcluida(bilhete);
+                    }
+
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        String erro = "Erro na compra";
+                        if (volleyError.networkResponse != null) {
+                            // a API respondeu, mas com um código de erro (401, 403, 404, 500...)
+                            erro += " (" + volleyError.networkResponse.statusCode + ")";
+                        }
+                        Toast.makeText(context, erro, Toast.LENGTH_LONG).show();
+                    }
+                });
+
+                volleyQueue.add(req);
+
+            } catch (JSONException e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 

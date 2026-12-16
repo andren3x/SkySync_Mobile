@@ -1,6 +1,8 @@
 package com.example.skyskync_mobile;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -77,5 +79,11 @@ public class DetalheVooActivity extends AppCompatActivity {
 
 
 
+    }
+
+    public void Comprar(View view) {
+        Intent intent = new Intent(this, CompraActivity.class);
+        intent.putExtra(DETALHEVOO, voo.getId());
+        startActivity(intent);
     }
 }
