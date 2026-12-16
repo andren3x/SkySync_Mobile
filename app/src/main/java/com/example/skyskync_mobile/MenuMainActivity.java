@@ -23,6 +23,8 @@ import androidx.fragment.app.Fragment;
 
 import com.example.skyskync_mobile.databinding.ActivityMenuMainBinding;
 import com.example.skyskync_mobile.databinding.NavHeaderMainBinding;
+import com.example.skyskync_mobile.modelo.Passageiro;
+import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 import com.google.android.material.navigation.NavigationView;
 
 public class MenuMainActivity extends AppCompatActivity {
@@ -125,6 +127,9 @@ public class MenuMainActivity extends AppCompatActivity {
         if (id == R.id.navPerfil) {
             binding.toolbar.setTitle(menuItem.getTitle());
             carregarFragmento(new PerfilFragment());
+
+            SingletonGestorSkySync.getInstance(getApplicationContext()).perfilAPI(this, this);
+
             Toast.makeText(this, "Menu Perfil", Toast.LENGTH_SHORT).show();
 
         } else if (id == R.id.navPesquisa){
@@ -174,6 +179,10 @@ public class MenuMainActivity extends AppCompatActivity {
                 .setReorderingAllowed(true)
                 .replace(R.id.fragmentContainer, fragmento)
                 .commit();
+    }
+
+    public void onRefreshPerfil(Passageiro passageiro, String username){
+
     }
 
 }

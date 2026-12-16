@@ -120,13 +120,11 @@
                     style="@style/TextoPequeno"
                     android:text="Tipo de documento" />
 
-                <EditText
-                    android:id="@+id/etTipoDocumento"
+                <Spinner
+                    android:id="@+id/spTipoDocumento"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="text"
-                    android:textColor="@color/azul_escuro"
-                    android:textSize="14sp" />
+                    android:entries="@array/tipos_documento" />
             </LinearLayout>
 
             <!-- Coluna direita -->
@@ -170,13 +168,11 @@
                     style="@style/TextoPequeno"
                     android:text="Nacionalidade" />
 
-                <EditText
-                    android:id="@+id/etNacionalidade"
+                <Spinner
+                    android:id="@+id/spNacionalidade"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="text"
-                    android:textColor="@color/azul_escuro"
-                    android:textSize="14sp" />
+                    android:entries="@array/nacionalidades" />
             </LinearLayout>
 
             <!-- Coluna direita -->

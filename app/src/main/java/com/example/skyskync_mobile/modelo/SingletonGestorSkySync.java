@@ -220,6 +220,40 @@ public class SingletonGestorSkySync {
         }
     }
 
+
+    public void perfilAPI(final Context context, final RegistoListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+
+            try {
+
+                JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, getEnderecoAPI(context) + "users/perfil", null, new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+
+                        if (listener != null)
+                            listener.onPerfil();
+                    }
+
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+
+                    }
+
+                });
+
+                // Onde o pedido é enviado. Até aqui o pedido é apenas montado
+
+                volleyQueue.add(req);
+
+            } catch (JSONException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
     //endregion
 
 }
