@@ -250,6 +250,59 @@ public class SingletonGestorSkySync {
         }
     }
 
+    // PUT .../api/users/perfil?access-token=...
+    public void editarPerfilAPI(final Passageiro p, final Context context, final PerfilListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            // construir um objeto do tipo Json para colocar os dados do passageiro
+            JSONObject body = new JSONObject();
+            try {
+                body.put("nome", p.getNome());
+                body.put("email", p.getEmail());
+                body.put("tipo_documento", p.getTipo_documento());
+                body.put("numero_documento", p.getNumero_documento());
+                body.put("nacionalidade", p.getNacionalidade());
+                body.put("contacto", p.getContacto());
+                //2º efetuar o pedido http
+
+                JsonObjectRequest req = new JsonObjectRequest(Request.Method.PUT,
+                        getEnderecoAPI(context) + "users/perfil?access-token=" + getToken(context),
+                        body, new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+                        // a API devolve o perfil já atualizado
+                        Passageiro passageiro = SkySyncJsonParse.parserJsonPerfil(jsonObject.toString());
+                        String username = jsonObject.optString("username");
+                        Toast.makeText(context, "Perfil atualizado", Toast.LENGTH_SHORT).show();
+
+                        // informar o fragmento para atualizar o ecrã
+                        if (listener != null)
+                            listener.onRefreshPerfil(passageiro, username);
+                    }
+
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        String erro = "Não foi possível guardar";
+                        if (volleyError.networkResponse != null && volleyError.networkResponse.data != null) {
+                            // ex.: {"email":["Este email já está registado."]}
+                            erro += ": " + new String(volleyError.networkResponse.data);
+                        }
+                        Toast.makeText(context, erro, Toast.LENGTH_LONG).show();
+                    }
+
+                });
+
+                volleyQueue.add(req);
+
+            } catch (JSONException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
 
     //endregion
 
