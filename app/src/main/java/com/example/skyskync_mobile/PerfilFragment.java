@@ -49,13 +49,13 @@ public class PerfilFragment extends Fragment implements PerfilListener {
             binding.etContacto.setText(passageiro.getContacto());
 
             // nos Spinners escolhe-se a opção com o mesmo texto
-            selecionarNoSpinner(binding.spTipoDocumento, passageiro.getTipo_documento());
-            selecionarNoSpinner(binding.spNacionalidade, passageiro.getNacionalidade());
+            selecionarSpinner(binding.spTipoDocumento, passageiro.getTipo_documento());
+            selecionarSpinner(binding.spNacionalidade, passageiro.getNacionalidade());
         }
     }
 
     // percorre as opções do Spinner e seleciona a que tem o valor que veio da API
-    private void selecionarNoSpinner(Spinner spinner, String valor) {
+    private void selecionarSpinner(Spinner spinner, String valor) {
         for (int i = 0; i < spinner.getCount(); i++) {
             if (spinner.getItemAtPosition(i).toString().equals(valor)) {
                 spinner.setSelection(i);
