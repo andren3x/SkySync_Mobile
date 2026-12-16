@@ -1,6 +1,5 @@
 package com.example.skyskync_mobile;
 
-import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -14,12 +13,13 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.skyskync_mobile.adaptadores.TipoBagagemRecyclerAdaptador;
 import com.example.skyskync_mobile.databinding.ActivityCompraBinding;
+import com.example.skyskync_mobile.modelo.Bagagem;
+import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 import com.example.skyskync_mobile.modelo.TipoBagagem;
 import com.example.skyskync_mobile.modelo.Voo;
 
 import java.util.ArrayList;
-import java.util.Locale;
 
 public class CompraActivity extends AppCompatActivity {
 
@@ -56,14 +56,46 @@ public class CompraActivity extends AppCompatActivity {
             configurarRecyclerView();
             atualizarTotal();
 
-            // Pagar: por agora só simula, mais tarde faz o pedido de compra à API
+            // Pagar: cria o bilhete e guarda-o no singleton
             binding.btnPagar.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    Toast.makeText(CompraActivity.this, "Compra: " + tipoEscolhido.getNome(), Toast.LENGTH_SHORT).show();
+                    comprarBilhete();
                 }
             });
         }
+    }
+
+    // cria o bilhete e guarda-o no singleton (igual ao guardarLivro da ficha 8)
+    private void comprarBilhete() {
+
+        // o singleton dá o id (faz de AUTOINCREMENT)
+        int idBilhete = SingletonGestorSkySync.getInstance().getNovoIdBilhete();
+
+        // nº do bilhete: SKY-1, SKY-2, ...
+        String numero = "SKY-" + idBilhete;
+
+        double total = voo.getPreco_base() + tipoEscolhido.getPreco();
+
+        // passageiro_id = 0 -> mais tarde vem do perfil (API)
+        // data_compra = null -> mais tarde é a API que a define
+        // check_in = false e data_check_in = null porque acabou de ser comprado
+        Bilhete bilhete = new Bilhete(idBilhete, numero, 0, voo.getId(), total,
+                false, "pago", null, null);
+        SingletonGestorSkySync.getInstance().adicionarBilhete(bilhete);
+
+        // só cria a bagagem se escolheu uma mala (id 0 = "Sem bagagem")
+        if (tipoEscolhido.getId() != 0) {
+            Bagagem bagagem = new Bagagem(0, idBilhete, tipoEscolhido.getId(),
+                    tipoEscolhido.getPeso_maximo(), tipoEscolhido.getPreco());
+            SingletonGestorSkySync.getInstance().adicionarBagagem(bagagem);
+        }
+
+        Toast.makeText(this, "Bilhete " + numero + " comprado", Toast.LENGTH_SHORT).show();
+
+        // define-se Result OK e termina-se a Activity (volta ao detalhe do voo)
+        setResult(RESULT_OK);
+        finish();
     }
 
     private void apresentarVoo() {
@@ -79,7 +111,7 @@ public class CompraActivity extends AppCompatActivity {
         // dados do passageiro: mais tarde vêm do perfil (API)
         // binding.tvDadosPassageiro.setText(nome + " · " + documento);
 
-        binding.tvValorPrecoBase.setText(String.format(new Locale("pt", "PT"), "%.2f €", voo.getPreco_base()));
+        binding.tvValorPrecoBase.setText(voo.getPreco_base() + " €");
     }
 
     private void configurarRecyclerView() {
@@ -113,15 +145,13 @@ public class CompraActivity extends AppCompatActivity {
 
     // total = preço base do voo + preço da bagagem escolhida
     // (só para mostrar: o total que conta é o que a API calcular)
-    @SuppressLint("SetTextI18n")
     private void atualizarTotal() {
 
         double precoBagagem = tipoEscolhido.getPreco();
-        double totalNumber = voo.getPreco_base() + precoBagagem;
-        String total = totalNumber + "";
+        double total = voo.getPreco_base() + precoBagagem;
 
-        binding.tvValorBagagem.setText("Pagar %.2f €" + total);
-        binding.tvTotal.setText("Pagar %.2f €" + total);
-        binding.btnPagar.setText("Pagar %.2f €" + total);
+        binding.tvValorBagagem.setText(precoBagagem + " €");   // só a mala
+        binding.tvTotal.setText(total + " €");                  // preço base + mala
+        binding.btnPagar.setText("Pagar " + total + " €");      // botão
     }
 }

@@ -11,6 +11,7 @@ public class SingletonGestorSkySync {
     private ArrayList<Voo> voos;
     private ArrayList<Bilhete> bilhetes;
     private ArrayList<TipoBagagem> tipos;
+    private ArrayList<Bagagem> bagagens;
 
 
     // static: não deixa ser instânciado e é uma instância partilhada por toda a app
@@ -27,6 +28,13 @@ public class SingletonGestorSkySync {
 
         bilhetes = new ArrayList<>();
         //gerarBilhetes();
+
+        // CORREÇÃO: a lista de tipos nunca era criada nem preenchida
+        // -> getTiposBagagem() fazia new ArrayList<>(null) e a app crashava na CompraActivity
+        tipos = new ArrayList<>();
+        gerarTiposBagagem();
+
+        bagagens = new ArrayList<>();
     }
 
 
@@ -189,4 +197,66 @@ public class SingletonGestorSkySync {
         tipos.add(new TipoBagagem(3, "Porão 32 kg", 32, 55.00));
     }
 
+
+
+    // region Bilhetes (em memória; mais tarde BD local / API, como na ficha 8)
+
+    // procura um bilhete pelo id (igual ao getLivro da ficha 8)
+    public Bilhete getBilhete(int id) {
+        for (Bilhete bilhete : bilhetes) {
+            if (bilhete.getId() == id) {
+                return bilhete;
+            }
+        }
+        return null;
+    }
+
+    // faz de AUTOINCREMENT: o próximo id é o tamanho da lista + 1
+    public int getNovoIdBilhete() {
+        return bilhetes.size() + 1;
+    }
+
+    // adiciona o bilhete comprado à lista (como o criarLivroBD da ficha 8)
+    public void adicionarBilhete(Bilhete bilhete) {
+        bilhetes.add(bilhete);
+    }
+
+    // cancelar não apaga o bilhete: só muda o estado -> passa para o histórico
+    public void cancelarBilhete(int id) {
+        Bilhete bilhete = getBilhete(id);
+        if (bilhete != null) {
+            bilhete.setEstado("cancelado");
+        }
+    }
+
+    //endregion
+
+
+    // region Bagagens
+
+    public void adicionarBagagem(Bagagem bagagem) {
+        bagagens.add(bagagem);
+    }
+
+    // devolve a bagagem de um bilhete (ou null se o bilhete não tiver mala)
+    public Bagagem getBagagemBilhete(int bilheteId) {
+        for (Bagagem bagagem : bagagens) {
+            if (bagagem.getBilhete_id() == bilheteId) {
+                return bagagem;
+            }
+        }
+        return null;
+    }
+
+    // procura um tipo de bagagem pelo id (para mostrar o nome no detalhe do bilhete)
+    public TipoBagagem getTipoBagagem(int id) {
+        for (TipoBagagem tipo : tipos) {
+            if (tipo.getId() == id) {
+                return tipo;
+            }
+        }
+        return null;
+    }
+
+    //endregion
 }

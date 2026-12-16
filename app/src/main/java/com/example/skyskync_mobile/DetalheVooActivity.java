@@ -17,6 +17,7 @@ import com.example.skyskync_mobile.modelo.Voo;
 public class DetalheVooActivity extends AppCompatActivity {
 
 
+    //String para enviar o ID à compra Activity no PutExtra do Intent
     public final static String DETALHEVOO = "DETALHEVOO";
     private ActivityDetalheVooBinding binding;
     private Voo voo;
@@ -79,7 +80,7 @@ public class DetalheVooActivity extends AppCompatActivity {
 
     public void onClickComprar(View view) {
         Intent intent = new Intent(this, CompraActivity.class);
-        //TODO Implementar a passagem do Voo
+        intent.putExtra(DETALHEVOO, voo.getId());
         startActivity(intent);
     }
 }
