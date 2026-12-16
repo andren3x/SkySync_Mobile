@@ -41,7 +41,6 @@ public class PesquisaVooFragment extends Fragment implements VooListener {
         //  Pega em fragment_pesquisa_voos.xml e transforma-o numa View
         binding = FragmentPesquisaVooBinding.inflate(inflater, container,  false);
 
-
         configurarRecyclerView();
 
         binding.btnPesquisar.setOnClickListener(new View.OnClickListener() {
@@ -50,6 +49,8 @@ public class PesquisaVooFragment extends Fragment implements VooListener {
                 pesquisarVoos();
             }
         });
+
+        pesquisarVoos();
 
         return binding.getRoot();
     }
