@@ -250,7 +250,7 @@ public class SingletonGestorSkySync {
         }
     }
 
-    
+
     //endregion
 
 }
