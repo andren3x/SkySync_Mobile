@@ -36,19 +36,17 @@ public class ListaVoosRecyclerAdaptador extends RecyclerView.Adapter<ListaVoosRe
         this.listener = listener;
     }
 
-
-    // atualizar a lista, chamado pelo fragmento quando chegam voos novos da API
-    public void atualizarLista(ArrayList<Voo> novosVoos) {
-        // troca a lista antiga pela nova
-        this.voos = novosVoos;
-        // avisa a RecyclerView que os dados mudaram, volta a desenhar as linhas
-        notifyDataSetChanged();
+    // I
+    // Devolve o nº de elementos da lista
+    @Override
+    public int getItemCount() {
+        return voos.size();
     }
 
 
     //II
     // Cria visualmente uma nova linha, quando é necessária
-    // Cada linha é o (item_lista_voo.xml → ItemVooBinding)
+    // Cada linha é o (item_lista_voo.xml -> ItemVooBinding)
 
     @NonNull
     @Override
@@ -68,14 +66,19 @@ public class ListaVoosRecyclerAdaptador extends RecyclerView.Adapter<ListaVoosRe
         holder.bind(voo, listener);
     }
 
-    // I
-    // Devolve o nº de elementos da lista
-    @Override
-    public int getItemCount() {
-        return voos.size();
+
+
+    // atualizar a lista, chamado pelo fragmento quando chegam voos novos da API
+    public void atualizarLista(ArrayList<Voo> novosVoos) {
+        // troca a lista antiga pela nova
+        this.voos = novosVoos;
+        // avisa a RecyclerView que os dados mudaram, volta a desenhar as linhas
+        notifyDataSetChanged(); // Depois daqui, o ReciclerView salta outra vez para getItemCount();
     }
 
-    // ViewHolder: representa e reutiliza um cartão
+
+
+    // Preenche o cartão
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
 
         private final ItemListaVooBinding binding;
@@ -85,7 +88,7 @@ public class ListaVoosRecyclerAdaptador extends RecyclerView.Adapter<ListaVoosRe
             this.binding = binding;
         }
 
-        // Coloca os dados do voo no item_voo.xml
+        // Coloca os dados do voo no item_lista_voo.xml
         public void bind(Voo voo, OnVooClickListener listener) {
             binding.tvNumero.setText(voo.getNumero());
             binding.tvEstado.setText(voo.getEstado());

@@ -44,7 +44,7 @@ public class SkySyncJsonParse {
         return ni != null && ni.isConnected();
     }
 
-    // GET users/perfil → objeto Passageiro
+    // GET users/perfil -> objeto Passageiro
     public static Passageiro parserJsonPerfil(String response) {
         Passageiro passageiro = null;
         try {
