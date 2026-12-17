@@ -19,13 +19,16 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 
 public class SkySyncJsonParse {
+    // Recebe a resposta do Login e retira o token
     // no login pretendo obter o token
     public static String parserJsonLogin(String response) {
 
         String token = null;
         try {
             JSONObject loginJson = new JSONObject(response);
+            // Aqui em baixo lê o campo "sucesso", que a API pos na resposta no ('sucess => true ) no actionLogin
             if (loginJson.getBoolean("success")) {
+                // Lê o campo "token", que é o auth_key mandado na resposta
                 token = loginJson.getString("token");
             }
         } catch (JSONException e) {
