@@ -142,31 +142,6 @@ public class SkySyncJsonParse {
         return bilhete;
     }
 
-    public static Bilhete parserJsonMeusBilhetes(String response) {
-        Bilhete bilhete = null;
-        try {
-            JSONObject bilheteJson = new JSONObject(response);
-
-            int id = bilheteJson.getInt("id");
-
-            String estado = bilheteJson.getString("estado");
-            String numero_voo = bilheteJson.getString("numero_voo"); //Contém letras
-            boolean check_in = bilheteJson.optInt("check_in") == 1;
-            String origem = bilheteJson.getString("origem");
-            String destino = bilheteJson.getString("destino");
-            String porta = bilheteJson.getString("porta");
-            // acabado de comprar ainda não tem check-in -> vem null
-
-
-            bilhete = new Bilhete(id, estado, numero_voo, check_in, origem, destino, porta );
-
-        } catch (JSONException e) {
-            throw new RuntimeException(e);
-        }
-        return bilhete;
-    }
-
-
     // recebe a lista de voos da API e transforma em ArrayList<Voo>
     public static ArrayList<Voo> parserJsonVoos(JSONArray listaVoos) {
 

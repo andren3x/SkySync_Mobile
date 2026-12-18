@@ -9,8 +9,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.skyskync_mobile.databinding.ItemListaBilheteBinding;
 import com.example.skyskync_mobile.modelo.Bilhete;
-import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
-import com.example.skyskync_mobile.modelo.Voo;
 
 import java.util.ArrayList;
 
@@ -87,28 +85,21 @@ public class ListaBilhetesRecyclerAdaptador extends RecyclerView.Adapter<ListaBi
         // coloca os dados do bilhete no item_lista_bilhete.xml
         public void bind(Bilhete bilhete, OnBilheteClickListener listener) {
 
-            // o bilhete só guarda o voo_id: o voo completo vem do singleton
-            Voo voo = SingletonGestorSkySync.getInstance(binding.getRoot().getContext()).getVoo(bilhete.getVoo_id());
+            // os dados do voo já vêm dentro do bilhete
+            binding.tvRotaVoo.setText(bilhete.getAeroportoOrigem() + " → " + bilhete.getAeroportoDestino());
 
-            // se o voo não veio da API, mostra só o número do bilhete (evita o crash)
-            if (voo == null) {
-                binding.tvRotaVoo.setText(bilhete.getNumero());
-                binding.tvDetalhesVoo.setText("");
-            } else {
-                binding.tvRotaVoo.setText(voo.getOrigem() + " → " + voo.getDestino());
 
-                String data = voo.getHora_partida_prevista();          // "2026-10-29 10:00:00"
-                String dia = data.substring(8, 10) + "/" + data.substring(5, 7);   // "29/10"
-                String hora = data.substring(11, 16);                  // "10:00"
+            String data = bilhete.getData_partida();               // "2026-12-28 17:37:00"
+            String dia = data.substring(8, 10) + "/" + data.substring(5, 7);   // "28/12"
+            String hora = data.substring(11, 16);                  // "17:37"
 
-                String detalhes = voo.getNumero() + " · " + dia + " · " + hora;
+            String detalhes = bilhete.getNumero_voo() + " · " + dia + " · " + hora;
 
-                // A porta só aparece se o voo já tiver uma
-                if (voo.getPorta_embarque() != null) {
-                    detalhes += " · porta " + voo.getPorta_embarque();
-                }
-                binding.tvDetalhesVoo.setText(detalhes);
+            // A porta só aparece se o voo já tiver uma
+            if (bilhete.getPorta_embarque() != null) {
+                detalhes += " · porta " + bilhete.getPorta_embarque();
             }
+            binding.tvDetalhesVoo.setText(detalhes);
 
 
             // estado do bilhete -> texto da etiqueta

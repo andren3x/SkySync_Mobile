@@ -46,12 +46,14 @@
         <activity
             android:name=".CompraActivity"
             android:exported="false"
-            android:parentActivityName=".DetalheBilheteActivity"
+            android:parentActivityName=".DetalheVooActivity"
             android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".DetalheBilheteActivity"
             android:exported="false"
+            android:parentActivityName=".MenuMainActivity"
+            android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".MenuMainActivity"
