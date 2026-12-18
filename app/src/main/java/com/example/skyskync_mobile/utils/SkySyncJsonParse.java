@@ -168,11 +168,13 @@ public class SkySyncJsonParse {
             String estado = bilheteJson.getString("estado");
             String numero_voo = bilheteJson.getString("numero_voo"); //Contém letras
             boolean check_in = bilheteJson.getBoolean("check_in");
+            String data = bilheteJson.getString("data_partida");
             String origem = bilheteJson.getString("origem");
             String destino = bilheteJson.getString("destino");
             String porta = bilheteJson.getString("porta");
 
-            bilhete = new Bilhete(id, estado, numero_voo, check_in, origem, destino, porta );
+
+            bilhete = new Bilhete(id, estado, numero_voo, check_in, data, origem, destino, porta );
 
         } catch (JSONException e) {
             throw new RuntimeException(e);

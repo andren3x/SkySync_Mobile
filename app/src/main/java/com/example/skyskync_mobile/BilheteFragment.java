@@ -16,6 +16,7 @@ import com.example.skyskync_mobile.databinding.FragmentBilheteBinding;
 import com.example.skyskync_mobile.listeners.BilheteListener;
 import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
+import com.example.skyskync_mobile.modelo.Voo;
 
 import java.util.ArrayList;
 
@@ -23,9 +24,9 @@ public class BilheteFragment extends Fragment implements BilheteListener {
 
     private FragmentBilheteBinding binding;
     private ArrayList<Bilhete> proximosVoos;
-    private ArrayList<Bilhete> historico;
+    private ArrayList<Bilhete> meusBilhetes;
     private ArrayList<Bilhete> bilhetes;
-    private ListaVoosRecyclerAdaptador adaptadorMeusBilhetes;
+    private ListaBilhetesRecyclerAdaptador adaptadorMeusBilhetes;
     private ListaBilhetesRecyclerAdaptador adaptadorProximas;
     private ListaBilhetesRecyclerAdaptador adaptadorHistorico;
     private ListaBilhetesRecyclerAdaptador.OnBilheteClickListener listener; // o mesmo listener serve para as duas listas
@@ -43,6 +44,7 @@ public class BilheteFragment extends Fragment implements BilheteListener {
         // Pega em fragment_bilhete.xml e transforma-o numa View
         binding = FragmentBilheteBinding.inflate(inflater, container, false);
 
+        configurarRecyclerView();
         // pedido à API para obter os bilhetes do passageiro (GET .../api/bilhetes/meus)
         // é enviado o fragment como listener => this
         // como a resposta não é imediata (pedido assíncrono), as RecyclerViews
@@ -52,22 +54,13 @@ public class BilheteFragment extends Fragment implements BilheteListener {
         return binding.getRoot();
     }
 
-    // a API respondeu: os bilhetes já estão guardados no singleton
-    // (igual ao onRefreshListaLivros da ficha 8)
-    @Override
-    public void onRefreshListaBilhetes(ArrayList<Bilhete> bilhetes) {
-        if (bilhetes != null) {
-            configurarRecyclerView();
-        }
-    }
-
     private void configurarRecyclerView() {
 
         // obter os bilhetes, já divididos pelo singleton
         proximosVoos = SingletonGestorSkySync.getInstance(requireContext()).getProximasViagens();
-        historico = SingletonGestorSkySync.getInstance(requireContext()).getHistorico();
 
-        bilhetes = new ArrayList<>();
+        // lista vazia; é preenchida quando a API responder (onRefreshListaBilhetes)
+        meusBilhetes = new ArrayList<>();
 
         // definir a ação do listener do fragmento: abre o detalhe do bilhete clicado
         listener = new ListaBilhetesRecyclerAdaptador.OnBilheteClickListener() {
@@ -77,20 +70,16 @@ public class BilheteFragment extends Fragment implements BilheteListener {
                 intent.putExtra(DetalheBilheteActivity.DETALHEBILHETE, bilhete.getId());
                 startActivity(intent);
             }
-
-            adaptadorMeusBilhetes = new ListaBilhetesRecyclerAdaptador(voos, listener);
-            // definir a forma como os livros são apresentados, em lista vertical
-             binding.rvVoos.setLayoutManager(new LinearLayoutManager(requireContext()));
-            // liga o adaptador à RecyclerView
-        binding.rvVoos.setAdapter(adaptador);
         };
 
+
+        // liga o adaptador à RecyclerView
 
 
         // inicializar os adaptadores com a lista e o listener
         // o listener porque o adaptador precisa de saber a quem avisar, que é o fragment
         adaptadorProximas = new ListaBilhetesRecyclerAdaptador(proximosVoos, listener);
-        adaptadorHistorico = new ListaBilhetesRecyclerAdaptador(historico, listener);
+        adaptadorMeusBilhetes = new ListaBilhetesRecyclerAdaptador(meusBilhetes, listener);
 
         // definir a forma como os bilhetes são apresentados -> lista
         binding.rvProximas.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -98,6 +87,17 @@ public class BilheteFragment extends Fragment implements BilheteListener {
 
         // associar cada adaptador à sua RecyclerView
         binding.rvProximas.setAdapter(adaptadorProximas);
-        binding.rvHistorico.setAdapter(adaptadorHistorico);
+        binding.rvHistorico.setAdapter(adaptadorMeusBilhetes);
+    }
+
+
+    // a API respondeu: os bilhetes já estão guardados no singleton
+    // (igual ao onRefreshListaLivros da ficha 8)
+
+    @Override
+    public void onRefreshListaBilhetes(ArrayList<Bilhete> bilhetes) {
+
+        adaptadorMeusBilhetes.atualizarLista(bilhetes);
+        //binding.tvResultados.setText(voos.size() + " voos encontrados · preço por passageiro");
     }
 }

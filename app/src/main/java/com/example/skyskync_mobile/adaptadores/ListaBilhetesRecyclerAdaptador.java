@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.skyskync_mobile.databinding.ItemListaBilheteBinding;
 import com.example.skyskync_mobile.modelo.Bilhete;
+import com.example.skyskync_mobile.modelo.Voo;
 
 import java.util.ArrayList;
 
@@ -41,6 +42,14 @@ public class ListaBilhetesRecyclerAdaptador extends RecyclerView.Adapter<ListaBi
         return bilhetes.size();
     }
 
+
+    // atualizar a lista, chamado pelo fragmento quando chegam bilhetes novos da API
+    public void atualizarLista(ArrayList<Bilhete> novosBilhetes) {
+        // troca a lista antiga pela nova
+        this.bilhetes = novosBilhetes;
+        // avisa a RecyclerView que os dados mudaram e volta a desenhar as linhas
+        notifyDataSetChanged();
+    }
 
 
     // 2 - cria um cartão novo, a partir do item_lista_bilhete.xml
@@ -81,36 +90,27 @@ public class ListaBilhetesRecyclerAdaptador extends RecyclerView.Adapter<ListaBi
         }
 
 
+
         // coloca os dados do bilhete no item_lista_bilhete.xml
         public void bind(Bilhete bilhete, OnBilheteClickListener listener) {
 
             // os dados do voo já vêm dentro do bilhete
             binding.tvRotaVoo.setText(bilhete.getAeroportoOrigem() + " → " + bilhete.getAeroportoDestino());
 
+            binding.tvEstadoBilhete.setText(bilhete.getEstado());
 
-            String data = bilhete.getData_partida();               // "2026-12-28 17:37:00"
-            String dia = data.substring(8, 10) + "/" + data.substring(5, 7);   // "28/12"
-            String hora = data.substring(11, 16);                  // "17:37"
+            binding.tvDetalhesVoo.setText(bilhete.getNumero_voo() + bilhete.getData_partida() + bilhete.getPorta_embarque());
 
-            String detalhes = bilhete.getNumero_voo() + " · " + dia + " · " + hora;
-
-            // A porta só aparece se o voo já tiver uma
-            if (bilhete.getPorta_embarque() != null) {
-                detalhes += " · porta " + bilhete.getPorta_embarque();
-            }
-            binding.tvDetalhesVoo.setText(detalhes);
-
-
-            // estado do bilhete -> texto da etiqueta
-            if (bilhete.getEstado().equals("cancelado")) {
-                binding.tvEstadoBilhete.setText("Cancelado");
-            } else if (bilhete.getEstado().equals("utilizado")) {
-                binding.tvEstadoBilhete.setText("Concluído");
-            } else if (bilhete.isCheck_in()) {
-                binding.tvEstadoBilhete.setText("Check-in feito");
-            } else {
-                binding.tvEstadoBilhete.setText("Ativo");
-            }
+//            // estado do bilhete -> texto da etiqueta
+//            if (bilhete.getEstado().equals("cancelado")) {
+//                binding.tvEstadoBilhete.setText("Cancelado");
+//            } else if (bilhete.getEstado().equals("utilizado")) {
+//                binding.tvEstadoBilhete.setText("Concluído");
+//            } else if (bilhete.isCheck_in()) {
+//                binding.tvEstadoBilhete.setText("Check-in feito");
+//            } else {
+//                binding.tvEstadoBilhete.setText("Ativo");
+//            }
 
             // clique no cartão: avisa quem estiver a ouvir que é o fragment
             binding.getRoot().setOnClickListener(new View.OnClickListener() {
