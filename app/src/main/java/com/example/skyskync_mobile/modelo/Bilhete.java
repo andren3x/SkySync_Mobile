@@ -8,9 +8,25 @@ public class Bilhete {
     private double preco_total;
     private boolean check_in;
     private String aeroportoOrigem, aeroportoDestino, numero_voo, numero_bilhete, data_partida, porta_embarque, estado;
-
     private ArrayList<Escala> escalas;
     private ArrayList<Bagagem> bagagens;
+
+    public Bilhete(int id, double preco_total, boolean check_in, String aeroportoOrigem, String aeroportoDestino, String numero_voo, String numero_bilhete, String data_partida, String porta_embarque, String estado) {
+        this.id = id;
+        this.preco_total = preco_total;
+        this.check_in = check_in;
+        this.aeroportoOrigem = aeroportoOrigem;
+        this.aeroportoDestino = aeroportoDestino;
+        this.numero_voo = numero_voo;
+        this.numero_bilhete = numero_bilhete;
+        this.data_partida = data_partida;
+        this.porta_embarque = porta_embarque;
+        this.estado = estado;
+
+        // as listas começam vazias (não vêm no construtor)
+        this.escalas = new ArrayList<>();
+        this.bagagens = new ArrayList<>();
+    }
 
     public int getId() {
         return id;
@@ -21,11 +37,11 @@ public class Bilhete {
     }
 
     public double getPreco() {
-        return preco;
+        return preco_total;
     }
 
     public void setPreco(double preco) {
-        this.preco = preco;
+        this.preco_total = preco;
     }
 
     public boolean isCheck_in() {
@@ -36,12 +52,12 @@ public class Bilhete {
         this.check_in = check_in;
     }
 
-    public String getOrigem_voo() {
-        return origem_voo;
+    public String getAeroportoOrigem() {
+        return aeroportoOrigem;
     }
 
-    public void setOrigem_voo(String origem_voo) {
-        this.origem_voo = origem_voo;
+    public void setAeroportoOrigem(String aeroportoOrigem) {
+        this.aeroportoOrigem = aeroportoOrigem;
     }
 
     public String getAeroportoDestino() {
@@ -108,4 +124,3 @@ public class Bilhete {
         this.bagagens = bagagens;
     }
 }
-
