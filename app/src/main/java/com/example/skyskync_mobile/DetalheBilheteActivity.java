@@ -10,6 +10,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.skyskync_mobile.databinding.ActivityDetalheBilheteBinding;
 import com.example.skyskync_mobile.listeners.DetalheBilheteListener;
+import com.example.skyskync_mobile.modelo.Bagagem;
 import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 
@@ -49,6 +50,7 @@ public class DetalheBilheteActivity extends AppCompatActivity implements Detalhe
         if (bilhete != null) {
             this.bilhete = bilhete;
             apresentarBilhete();
+            apresentarBagagens();
         }
     }
 
@@ -89,5 +91,22 @@ public class DetalheBilheteActivity extends AppCompatActivity implements Detalhe
         binding.tvPassageiro.setText("-");
         binding.tvLugar.setText("-");
         binding.tvEmbarque.setText("-");
+    }
+
+    // mostra as bagagens deste bilhete, uma por linha (só consulta, sem editar)
+    private void apresentarBagagens() {
+        if (bilhete.getBagagens().isEmpty()) {
+            binding.tvMala.setText("Sem bagagem");
+        } else {
+            String texto = "";
+            for (Bagagem bagagem : bilhete.getBagagens()) {
+                // a partir da segunda bagagem, muda de linha
+                if (!texto.isEmpty()) {
+                    texto += "\n";
+                }
+                texto += "Bagagem · " + bagagem.getPeso() + " kg · " + bagagem.getPreco() + " €";
+            }
+            binding.tvMala.setText(texto);
+        }
     }
 }

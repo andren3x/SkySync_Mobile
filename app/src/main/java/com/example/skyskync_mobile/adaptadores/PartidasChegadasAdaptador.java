@@ -1,6 +1,5 @@
 package com.example.skyskync_mobile.adaptadores;
 
-import android.annotation.SuppressLint;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -61,7 +60,7 @@ public class PartidasChegadasAdaptador extends RecyclerView.Adapter<PartidasCheg
     }
 
     //Troca a lista e/ou o modo, e avisa a RecyclerView para atualizar
-    @SuppressLint("NotifyDataSetChanged")
+    //(igual ao atualizarLista da ficha 8)
     public void setDados(ArrayList<Voo> novosVoos, boolean modoPartidas) {
         this.voos = novosVoos;
         this.modoPartidas = modoPartidas;
@@ -83,11 +82,12 @@ public class PartidasChegadasAdaptador extends RecyclerView.Adapter<PartidasCheg
 
         public void bind(Voo voo, boolean modoPartidas, OnVooClickListener listener) {
             //As substring são para uma questão de apresentação
+            //a API só envia as horas previstas -> são essas que se mostram
             if (modoPartidas) {
-                binding.tvHora.setText(voo.getHora_partida().substring(11, 16));
+                binding.tvHora.setText(voo.getHora_partida_prevista().substring(11, 16));
                 binding.tvCidade.setText(voo.getDestino());
             } else {
-                binding.tvHora.setText(voo.getHora_chegada().substring(11, 16));
+                binding.tvHora.setText(voo.getHora_chegada_prevista().substring(11, 16));
                 binding.tvCidade.setText(voo.getOrigem());
             }
             binding.tvNumeroVoo.setText(voo.getNumero());

@@ -178,73 +178,30 @@
         </LinearLayout>
 
 
-        <LinearLayout
+        <!-- título da secção (sem o "+ Adicionar mala") -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="BAGAGEM"
-                android:textColor="@color/texto_secundario"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvAdicionarMala"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="8dp"
-                android:text="+ Adicionar mala"
-                android:textColor="@color/azul_escuro"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:padding="8dp"
+            android:text="BAGAGEM"
+            android:textColor="@color/texto_secundario"
+            android:textStyle="bold" />
 
 
+        <!-- cartão só com as bagagens deste bilhete (sem editar/eliminar) -->
         <LinearLayout
             android:id="@+id/layoutMala"
             style="@style/Cartao"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tvMala"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tvMala"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/azul_escuro"
-                    android:textStyle="bold"
-                    tools:text="Mala de porão · 23 kg" />
-
-                <TextView
-                    android:id="@+id/tvPrecoMala"
-                    style="@style/TextoPequeno"
-                    tools:text="35,00 €" />
-            </LinearLayout>
-
-            <ImageButton
-                android:id="@+id/btnEditarMala"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@android:color/transparent"
-                android:contentDescription="Alterar mala"
-                android:src="@android:drawable/ic_menu_edit" />
-
-            <ImageButton
-                android:id="@+id/btnEliminarMala"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@android:color/transparent"
-                android:contentDescription="Eliminar mala"
-                android:src="@android:drawable/ic_menu_delete" />
+                android:textColor="@color/azul_escuro"
+                android:textStyle="bold"
+                tools:text="Bagagem · 23.0 kg · 35.0 €" />
         </LinearLayout>
 
     </LinearLayout>

@@ -16,18 +16,20 @@ import android.widget.Button;
 
 import com.example.skyskync_mobile.adaptadores.PartidasChegadasAdaptador;
 import com.example.skyskync_mobile.databinding.FragmentPartidasChegadasBinding;
+import com.example.skyskync_mobile.listeners.VooListener;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 import com.example.skyskync_mobile.modelo.Voo;
 
 import java.util.ArrayList;
 
-public class PartidasChegadasFragment extends Fragment {
+public class PartidasChegadasFragment extends Fragment implements VooListener {
 
     //Guardar o binding + adaptador + voos + listener
     private FragmentPartidasChegadasBinding binding;
     private ArrayList<Voo> voos;
     private PartidasChegadasAdaptador adaptador;
     private PartidasChegadasAdaptador.OnVooClickListener listener;
+    private boolean modoPartidas = true;   // modo escolhido: true = partidas, false = chegadas
 
     public PartidasChegadasFragment() {
         // Required empty public constructor
@@ -38,17 +40,36 @@ public class PartidasChegadasFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentPartidasChegadasBinding.inflate(inflater, container, false);
-        configurarRecyclerView();
+
+        // pedido à API para obter os voos (GET .../api/voos/pesquisar, sem data = todos)
+        // é enviado o fragmento como listener => this
+        // como não recebemos logo resposta (pedido assíncrono), não faz sentido configurar a recycler aqui
+        // (igual ao getAllLivrosAPI da ficha 8)
+        SingletonGestorSkySync.getInstance(requireContext()).pesquisarVoosAPI("", requireContext(), this);
+
         configurarBotoes();
         return binding.getRoot();
+    }
+
+    // verifica se já há um adaptador criado
+    // se sim, atualiza a lista
+    // caso contrário é necessário configurar a Recycler
+    // (igual ao onRefreshListaLivros da ficha 8)
+    @Override
+    public void onRefreshListaVoos(ArrayList<Voo> voos) {
+        if (voos != null) {
+            this.voos = voos;
+            if (adaptador == null) {
+                configurarRecyclerView();
+            } else {
+                adaptador.setDados(filtrarVoos(modoPartidas), modoPartidas);
+            }
+        }
     }
 
     //Função/Method criado para preparar a lista
     private void configurarRecyclerView()
     {
-        //Obtém a lista dos voos através do Singleton
-        voos = SingletonGestorSkySync.getInstance(requireContext()).getVoos();
-
         // definir a ação do listener do fragmento
         listener = new PartidasChegadasAdaptador.OnVooClickListener() {
             @Override
@@ -60,10 +81,10 @@ public class PartidasChegadasFragment extends Fragment {
             }
         };
 
-        //Cria o adaptador e entrega a lista dos voos obtida anteriormente
+        //Cria o adaptador e entrega a lista dos voos já filtrada (os voos vieram da API)
         //o booleano, indica a escolha se os voos são de partida ou chegada. O true equivale a partidas
         //o listener é quem o adaptador avisa quando se toca num voo
-        adaptador = new PartidasChegadasAdaptador(voos, true, listener);
+        adaptador = new PartidasChegadasAdaptador(filtrarVoos(modoPartidas), modoPartidas, listener);
 
         //Configurar os itens para lista vertical
         binding.rvPartidasChegadas.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -78,6 +99,8 @@ public class PartidasChegadasFragment extends Fragment {
 
     // Muda entre Partidas (true) e Chegadas (false)
     private void mudarModo(boolean partidas) {
+        modoPartidas = partidas;   // guarda o modo escolhido
+
         pintarBotao(binding.btnPartidas, partidas);
         pintarBotao(binding.btnChegadas, !partidas);
 
@@ -90,7 +113,10 @@ public class PartidasChegadasFragment extends Fragment {
         //vai só buscar os voos com o filtro aplicado e mete-os na lista
         //Atualiza o ecrã
         //a função setDados vem do Adaptador que tem o notifyDataSetChanged()
-        adaptador.setDados(filtrarVoos(partidas), partidas);
+        //só atualiza se o adaptador já existir (se a API já respondeu)
+        if (adaptador != null) {
+            adaptador.setDados(filtrarVoos(partidas), partidas);
+        }
     }
 
     //Method só para mudar aparência do botão consoante a escolha
@@ -109,11 +135,11 @@ public class PartidasChegadasFragment extends Fragment {
         binding.btnPartidas.setOnClickListener(botao -> mudarModo(true));
         binding.btnChegadas.setOnClickListener(botao -> mudarModo(false));
 
-        //Estado inicial: Partidas ativo e lista já filtrada
+        //Estado inicial: Partidas ativo
         mudarModo(true);
     }
 
-    //Separa partidas e chegadas a partir da lista do Singleton
+    //Separa partidas e chegadas a partir da lista do Singleton (já preenchida pela API)
     private ArrayList<Voo> filtrarVoos(boolean partidas) {
         ArrayList<Voo> todos = SingletonGestorSkySync.getInstance(requireContext()).getVoos();
         ArrayList<Voo> lista = new ArrayList<>();
