@@ -9,16 +9,15 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.skyskync_mobile.databinding.ActivityDetalheBilheteBinding;
+import com.example.skyskync_mobile.listeners.DetalheBilheteListener;
 import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
-import com.example.skyskync_mobile.modelo.Voo;
 
-public class DetalheBilheteActivity extends AppCompatActivity {
+public class DetalheBilheteActivity extends AppCompatActivity implements DetalheBilheteListener {
 
     public final static String DETALHEBILHETE = "DETALHEBILHETE";
     private ActivityDetalheBilheteBinding binding;
     private Bilhete bilhete;
-    private Voo voo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,18 +36,25 @@ public class DetalheBilheteActivity extends AppCompatActivity {
         // recebemos no intent o id do bilhete (enviado no clique do BilheteFragment)
         int id = getIntent().getIntExtra(DETALHEBILHETE, 0);
 
-        // com base nesse id vou buscar o bilhete e o seu voo ao singleton
-        bilhete = SingletonGestorSkySync.getInstance(this).getBilhete(id);
+        // pedido à API para obter o bilhete (GET .../api/bilhetes/meu-bilhete?id=...)
+        // é enviada a activity como listener => this
+        // como a resposta não é imediata (pedido assíncrono), o ecrã
+        // só é preenchido no onRefreshDetalheBilhete
+        SingletonGestorSkySync.getInstance(this).getDetalheBilheteAPI(id, this, this);
+    }
 
+    // a API respondeu: recebe o bilhete já convertido em objeto java
+    @Override
+    public void onRefreshDetalheBilhete(Bilhete bilhete) {
         if (bilhete != null) {
-            voo = SingletonGestorSkySync.getInstance(this).getVoo(bilhete.getVoo_id());
+            this.bilhete = bilhete;
             apresentarBilhete();
         }
     }
 
     // mostra as informações do bilhete recebido
     private void apresentarBilhete() {
-        setTitle("Bilhete " + bilhete.getNumero());
+        setTitle("Bilhete " + bilhete.getNumero_bilhete());
 
         // estado do bilhete -> texto da etiqueta (igual ao adaptador)
         if (bilhete.getEstado().equals("cancelado")) {
@@ -61,25 +67,22 @@ public class DetalheBilheteActivity extends AppCompatActivity {
             binding.tvEstadoCheckin.setText("Ativo");
         }
 
-        binding.tvTotal.setText(bilhete.getPreco_total() + " €");
+        // os dados do voo já vêm dentro do bilhete
+        binding.tvRota.setText(bilhete.getAeroportoOrigem() + " → " + bilhete.getAeroportoDestino());
 
-        // dados do voo (vêm dentro do bilhete na API)
-        if (voo != null) {
-            binding.tvRota.setText(voo.getOrigem() + " → " + voo.getDestino());
+        String data = bilhete.getData_partida();               // "2026-12-28 17:37:00"
+        String dia = data.substring(8, 10) + "/" + data.substring(5, 7);   // "28/12"
+        String hora = data.substring(11, 16);                  // "17:37"
 
-            String data = voo.getHora_partida_prevista();          // "2026-12-28 17:37:00"
-            String dia = data.substring(8, 10) + "/" + data.substring(5, 7);   // "28/12"
-            String hora = data.substring(11, 16);                  // "17:37"
+        binding.tvInfoVoo.setText(bilhete.getNumero_voo() + " · " + dia);
+        binding.tvPartida.setText(hora);
+        binding.tvTotal.setText(bilhete.getPreco() + " €");
 
-            binding.tvInfoVoo.setText(voo.getNumero() + " · " + dia);
-            binding.tvPartida.setText(hora);
-
-            // a porta só aparece se o voo já tiver uma
-            if (voo.getPorta_embarque() != null) {
-                binding.tvPorta.setText(voo.getPorta_embarque());
-            } else {
-                binding.tvPorta.setText("-");
-            }
+        // a porta só aparece se o voo já tiver uma
+        if (bilhete.getPorta_embarque() != null) {
+            binding.tvPorta.setText(bilhete.getPorta_embarque());
+        } else {
+            binding.tvPorta.setText("-");
         }
 
         // a API ainda não envia estes dados

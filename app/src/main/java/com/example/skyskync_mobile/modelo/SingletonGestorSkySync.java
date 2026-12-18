@@ -19,6 +19,7 @@ import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.listeners.PerfilListener;
 import com.example.skyskync_mobile.listeners.RegistoListener;
 import com.example.skyskync_mobile.listeners.BilheteListener;
+import com.example.skyskync_mobile.listeners.DetalheBilheteListener;
 import com.example.skyskync_mobile.listeners.TiposBagagemListener;
 import com.example.skyskync_mobile.utils.SkySyncJsonParse;
 import java.util.ArrayList;
@@ -499,7 +500,38 @@ public class SingletonGestorSkySync {
 
     //endregion
 
+    //region Bilhetes-Detalhe
 
+    // GET .../api/bilhetes/meu-bilhete?id=11&access-token=...
+    // igual ao getPerfilAPI: a resposta é um JsonObject (um só bilhete)
+    public void getDetalheBilheteAPI(final int id, final Context context, final DetalheBilheteListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET,
+                    getEnderecoAPI(context) + "bilhetes/meu-bilhete?id=" + id + "&access-token=" + getToken(context),
+                    null, new Response.Listener<JSONObject>() {
+                @Override
+                public void onResponse(JSONObject jsonObject) {
+                    // converte o JsonObject num objeto Bilhete
+                    Bilhete bilhete = SkySyncJsonParse.parserJsonDetalheBilhete(jsonObject.toString());
+
+                    // a activity que se registou como listener preenche o ecrã
+                    if (listener != null)
+                        listener.onRefreshDetalheBilhete(bilhete);
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError volleyError) {
+                    Toast.makeText(context, "Erro ao carregar o bilhete", Toast.LENGTH_SHORT).show();
+                }
+            });
+            volleyQueue.add(req);
+        }
+    }
+
+    //endregion
 
     //endregion
 

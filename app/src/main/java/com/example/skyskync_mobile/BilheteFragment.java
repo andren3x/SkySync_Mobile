@@ -1,5 +1,6 @@
 package com.example.skyskync_mobile;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
@@ -8,7 +9,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import com.example.skyskync_mobile.adaptadores.ListaBilhetesRecyclerAdaptador;
 import com.example.skyskync_mobile.databinding.FragmentBilheteBinding;
@@ -49,7 +49,7 @@ public class BilheteFragment extends Fragment implements BilheteListener {
         return binding.getRoot();
     }
 
-    // a API respondeu: os bilhetes e os seus voos já estão guardados no singleton
+    // a API respondeu: os bilhetes já estão guardados no singleton
     // (igual ao onRefreshListaLivros da ficha 8)
     @Override
     public void onRefreshListaBilhetes(ArrayList<Bilhete> bilhetes) {
@@ -64,11 +64,13 @@ public class BilheteFragment extends Fragment implements BilheteListener {
         proximosVoos = SingletonGestorSkySync.getInstance(requireContext()).getProximasViagens();
         historico = SingletonGestorSkySync.getInstance(requireContext()).getHistorico();
 
-        // definir a ação do listener do fragmento
+        // definir a ação do listener do fragmento: abre o detalhe do bilhete clicado
         listener = new ListaBilhetesRecyclerAdaptador.OnBilheteClickListener() {
             @Override
             public void onBilheteClick(Bilhete bilhete) {
-                Toast.makeText(requireContext(), bilhete.getNumero(), Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(requireContext(), DetalheBilheteActivity.class);
+                intent.putExtra(DetalheBilheteActivity.DETALHEBILHETE, bilhete.getId());
+                startActivity(intent);
             }
         };
 
