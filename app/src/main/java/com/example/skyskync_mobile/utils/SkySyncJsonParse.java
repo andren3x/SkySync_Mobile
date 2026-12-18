@@ -7,6 +7,7 @@ import android.net.NetworkInfo;
 import com.example.skyskync_mobile.modelo.Aeroporto;
 import com.example.skyskync_mobile.modelo.Bagagem;
 import com.example.skyskync_mobile.modelo.Bilhete;
+import com.example.skyskync_mobile.modelo.Escala;
 import com.example.skyskync_mobile.modelo.Passageiro;
 import com.example.skyskync_mobile.modelo.TipoBagagem;
 import com.example.skyskync_mobile.modelo.Voo;
@@ -214,6 +215,22 @@ public class SkySyncJsonParse {
                 // a pesquisa só tem horas previstas => usamos as mesmas nos dois sítios
                 Voo voo = new Voo(id, 0, 0, 0, numero, null, null, partida, chegada,
                         estado, porta, preco, origem, destino);
+
+                // escalas do voo: vêm num JsonArray dentro do voo ("escalas": [ ... ])
+                // um voo direto tem a lista vazia
+                JSONArray escalasJson = vooJson.getJSONArray("escalas");
+                for (int j = 0; j < escalasJson.length(); j++) {
+                    JSONObject escalaJson = escalasJson.getJSONObject(j);
+                    int idEscala = escalaJson.getInt("id");
+                    int ordem = escalaJson.getInt("ordem");
+                    String aeroporto = escalaJson.getString("aeroporto");
+                    String horaChegada = escalaJson.getString("hora_chegada");
+                    String horaPartida = escalaJson.getString("hora_partida");
+
+                    // a API não envia o aeroporto_id => 0; o voo_id é o id deste voo
+                    Escala escala = new Escala(idEscala, horaChegada, horaPartida, ordem, 0, id, aeroporto);
+                    voo.getEscalas().add(escala);
+                }
 
                 // juntar à lista
                 voos.add(voo);

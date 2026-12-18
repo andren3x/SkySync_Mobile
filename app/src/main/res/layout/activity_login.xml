@@ -130,7 +130,8 @@
         android:id="@+id/btn_entrarSemConta"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/btn_entrarSemConta" />
+        android:text="@string/btn_entrarSemConta"
+        android:onClick="onClickContinuarSemConta"/>
     <View
         android:layout_width="match_parent"
         android:layout_height="0dp"

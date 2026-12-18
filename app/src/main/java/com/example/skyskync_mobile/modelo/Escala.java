@@ -6,14 +6,17 @@ public class Escala {
 
     private String hora_chegada, hora_partida;
 
+    private String aeroporto;   // código IATA do aeroporto da escala (ex: "MAD"), vem da API
 
-    public Escala(int id, String hora_chegada, String hora_partida, int ordem, int aeroporto_id, int voo_id) {
+
+    public Escala(int id, String hora_chegada, String hora_partida, int ordem, int aeroporto_id, int voo_id, String aeroporto) {
         this.id = id;
         this.hora_chegada = hora_chegada;
         this.hora_partida = hora_partida;
         this.ordem = ordem;
         this.aeroporto_id = aeroporto_id;
         this.voo_id = voo_id;
+        this.aeroporto = aeroporto;
     }
 
 
@@ -39,5 +42,9 @@ public class Escala {
 
     public String getHora_partida() {
         return hora_partida;
+    }
+
+    public String getAeroporto() {
+        return aeroporto;
     }
 }
