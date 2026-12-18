@@ -18,6 +18,7 @@ import com.example.skyskync_mobile.listeners.CompraListener;   // NOVO
 import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.listeners.PerfilListener;
 import com.example.skyskync_mobile.listeners.RegistoListener;
+import com.example.skyskync_mobile.listeners.BilheteListener;
 import com.example.skyskync_mobile.listeners.TiposBagagemListener;
 import com.example.skyskync_mobile.utils.SkySyncJsonParse;
 import java.util.ArrayList;
@@ -448,12 +449,7 @@ public class SingletonGestorSkySync {
                 }, new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError volleyError) {
-                        String erro = "Erro na compra";
-                        if (volleyError.networkResponse != null) {
-                            // a API respondeu, mas com um código de erro (401, 403, 404, 500...)
-                            erro += " (" + volleyError.networkResponse.statusCode + ")";
-                        }
-                        Toast.makeText(context, erro, Toast.LENGTH_LONG).show();
+                        Toast.makeText(context, "Erro na compra!", Toast.LENGTH_SHORT).show();
                     }
                 });
 
@@ -464,6 +460,46 @@ public class SingletonGestorSkySync {
             }
         }
     }
+
+    //endregion
+
+    //region Bilhetes
+
+    //region Bilhetes-Lista
+
+    // GET .../api/bilhetes/meus?access-token=...
+    // igual ao getAllLivrosAPI da ficha 8: a resposta é um JsonArray
+    public void getBilhetesAPI(final Context context, final BilheteListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,
+                    getEnderecoAPI(context) + "bilhetes/meus?access-token=" + getToken(context),
+                    null, new Response.Listener<JSONArray>() {
+                @Override
+                public void onResponse(JSONArray jsonArray) {
+                    // converte o JsonArray em objetos java e guarda no singleton
+                    // assim o getProximasViagens e o getHistorico já trabalham com os bilhetes da API
+                    bilhetes = SkySyncJsonParse.parserJsonBilhetes(jsonArray);
+
+                    // o fragment que se registou como listener configura as listas
+                    if (listener != null)
+                        listener.onRefreshListaBilhetes(new ArrayList<>(bilhetes));
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError volleyError) {
+                    Toast.makeText(context, "Erro ao carregar bilhetes", Toast.LENGTH_SHORT).show();
+                }
+            });
+            volleyQueue.add(req);
+        }
+    }
+
+    //endregion
+
+
 
     //endregion
 

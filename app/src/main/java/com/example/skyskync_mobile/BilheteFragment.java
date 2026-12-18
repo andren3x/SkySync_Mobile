@@ -12,12 +12,13 @@ import android.widget.Toast;
 
 import com.example.skyskync_mobile.adaptadores.ListaBilhetesRecyclerAdaptador;
 import com.example.skyskync_mobile.databinding.FragmentBilheteBinding;
+import com.example.skyskync_mobile.listeners.BilheteListener;
 import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 
 import java.util.ArrayList;
 
-public class BilheteFragment extends Fragment {
+public class BilheteFragment extends Fragment implements BilheteListener {
 
     private FragmentBilheteBinding binding;
     private ArrayList<Bilhete> proximosVoos;
@@ -38,9 +39,23 @@ public class BilheteFragment extends Fragment {
 
         // Pega em fragment_bilhete.xml e transforma-o numa View
         binding = FragmentBilheteBinding.inflate(inflater, container, false);
-        configurarRecyclerView();
+
+        // pedido à API para obter os bilhetes do passageiro (GET .../api/bilhetes/meus)
+        // é enviado o fragment como listener => this
+        // como a resposta não é imediata (pedido assíncrono), as RecyclerViews
+        // só são configuradas no onRefreshListaBilhetes
+        SingletonGestorSkySync.getInstance(requireContext()).getBilhetesAPI(requireContext(), this);
 
         return binding.getRoot();
+    }
+
+    // a API respondeu: os bilhetes e os seus voos já estão guardados no singleton
+    // (igual ao onRefreshListaLivros da ficha 8)
+    @Override
+    public void onRefreshListaBilhetes(ArrayList<Bilhete> bilhetes) {
+        if (bilhetes != null) {
+            configurarRecyclerView();
+        }
     }
 
     private void configurarRecyclerView() {
@@ -70,40 +85,4 @@ public class BilheteFragment extends Fragment {
         binding.rvProximas.setAdapter(adaptadorProximas);
         binding.rvHistorico.setAdapter(adaptadorHistorico);
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
