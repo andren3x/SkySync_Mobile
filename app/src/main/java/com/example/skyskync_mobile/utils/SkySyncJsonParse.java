@@ -203,6 +203,7 @@ public class SkySyncJsonParse {
 
                     // a ordem tem de ser a do construtor da Bagagem
                     Bagagem bagagem = new Bagagem(idBagagem, id, tipo_bagagem_id, peso, preco);
+                    bagagem.setTipo(bagagemJson.optString("tipo", "Bagagem"));
                     bilhete.getBagagens().add(bagagem);
                 }
 

@@ -24,7 +24,6 @@ public class Bilhete {
         this.estado = estado;
 
         // as listas começam vazias (não vêm no construtor)
-        //this.escalas = new ArrayList<>();
         this.bagagens = new ArrayList<>();
     }
 

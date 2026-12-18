@@ -79,7 +79,7 @@ public class DetalheBilheteActivity extends AppCompatActivity {
         // bagagens: uma linha por mala
         String textoBagagens = "";
         for (Bagagem bagagem : bilhete.getBagagens()) {
-            textoBagagens += "Bagagem · " + bagagem.getPeso() + " kg · " + bagagem.getPreco() + " €\n";
+            textoBagagens += bagagem.getTipo() + " · " + bagagem.getPeso() + " kg · " + bagagem.getPreco() + " €\n";
         }
         if (textoBagagens.isEmpty())
             textoBagagens = "Sem bagagem";

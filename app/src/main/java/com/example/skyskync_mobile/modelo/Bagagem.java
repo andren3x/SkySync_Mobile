@@ -5,6 +5,7 @@ public class Bagagem {
     private int id, bilhete_id, tipo_bagagem_id;
 
     private double peso, preco;
+    private String tipo;      // nome do tipo de bagagem (vem da API)
 
     //Provavelmente não vai ser usado o bilhete_id
     //Set preco -> vai ser calculado pela API
@@ -43,5 +44,13 @@ public class Bagagem {
 
     public void setPreco(double preco) {
         this.preco = preco;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
     }
 }
