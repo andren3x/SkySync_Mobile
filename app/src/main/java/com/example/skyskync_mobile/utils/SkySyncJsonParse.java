@@ -5,6 +5,7 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 
 import com.example.skyskync_mobile.modelo.Aeroporto;
+import com.example.skyskync_mobile.modelo.Bagagem;
 import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.Passageiro;
 import com.example.skyskync_mobile.modelo.TipoBagagem;
@@ -113,6 +114,7 @@ public class SkySyncJsonParse {
     }
 
     // GET bilhetes/meu-bilhete?id=... -> a API devolve um só bilhete num JsonObject (resposta do actionMeuBilhete)
+    // GET bilhetes/meu-bilhete?id=... -> a API devolve um só bilhete num JsonObject (resposta do actionMeuBilhete)
     public static Bilhete parserJsonDetalheBilhete(String response) {
         Bilhete bilhete = null;
         try {
@@ -135,6 +137,20 @@ public class SkySyncJsonParse {
                 porta_embarque = bilheteJson.getString("porta_embarque");
 
             bilhete = new Bilhete( id, preco_total,  check_in,  aeroportoOrigem,  aeroportoDestino,  numero_voo,  numero_bilhete,  data_partida,  porta_embarque,  estado);
+
+            // bagagens do bilhete: vêm num JsonArray, cada elemento é um JsonObject com uma bagagem
+            JSONArray bagagensJson = bilheteJson.getJSONArray("bagagens");
+            for (int i = 0; i < bagagensJson.length(); i++) {
+                JSONObject bagagemJson = (JSONObject) bagagensJson.get(i);
+                int idBagagem = bagagemJson.getInt("id");
+                int tipo_bagagem_id = bagagemJson.getInt("tipo_bagagem_id");
+                double peso = bagagemJson.getDouble("peso");
+                double preco = bagagemJson.getDouble("preco");
+
+                // a ordem tem de ser a do construtor da Bagagem
+                Bagagem bagagem = new Bagagem(idBagagem, id, tipo_bagagem_id, peso, preco);
+                bilhete.getBagagens().add(bagagem);
+            }
 
         } catch (JSONException e) {
             throw new RuntimeException(e);
