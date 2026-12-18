@@ -147,17 +147,19 @@ public class PesquisaVooFragment extends Fragment implements VooListener, Aeropo
     }
 
     @Override
-    public void onRefreshListaAeroportos(ArrayList<Aeroporto> aeroportos) {
+    public void onRefreshListaAeroportos(ArrayList<Aeroporto> origens, ArrayList<Aeroporto> destinos) {
 
-        // 1ª opção: "Qualquer", id 0
-        aeroportos.add(0, new Aeroporto(0, "Qualquer", ""));
+        // 1ª opção de cada dropdown: "Qualquer", id 0 => sem filtro
+        origens.add(0, new Aeroporto(0, "Qualquer", ""));
+        destinos.add(0, new Aeroporto(0, "Qualquer", ""));
 
         // o ArrayAdapter liga a lista ao Spinner, usa o toString() de cada Aeroporto
+        // cada Spinner recebe agora a SUA lista
         ArrayAdapter<Aeroporto> adaptadorOrigem = new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_spinner_dropdown_item, aeroportos);
+                android.R.layout.simple_spinner_dropdown_item, origens);
 
         ArrayAdapter<Aeroporto> adaptadorDestino = new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_spinner_dropdown_item, aeroportos);
+                android.R.layout.simple_spinner_dropdown_item, destinos);
 
         binding.spOrigem.setAdapter(adaptadorOrigem);
         binding.spDestino.setAdapter(adaptadorDestino);

@@ -51,6 +51,7 @@ public class MenuMainActivity extends AppCompatActivity {
 
         carregarToolbar();
         carregarCabecalho();
+        configurarMenuConvidado();
 
         // Ao abrir a app, mostra logo a pesquisa de voos
         carregarFragmentoInicial();
@@ -92,7 +93,7 @@ public class MenuMainActivity extends AppCompatActivity {
             editor.apply();
         } else {
             // não veio no intent: vai buscar o último que ficou guardado
-            username = shared.getString(USERNAME, "Sem utilizador");
+            username = shared.getString(USERNAME, "Convidado");
         }
 
         View headerView;
@@ -168,7 +169,19 @@ public class MenuMainActivity extends AppCompatActivity {
         finish();
     }
 
+    // se não há token guardado, é um convidado:
+    // esconde o Perfil e os Bilhetes (precisam de login) e o Logout passa a "Iniciar sessão"
+    private void configurarMenuConvidado() {
+        SharedPreferences shared = getSharedPreferences("DADOS_USER", Context.MODE_PRIVATE);
+        String token = shared.getString(TOKEN, "");
 
+        if (token.isEmpty()) {
+            Menu menu = binding.navigationView.getMenu();
+            menu.findItem(R.id.navPerfil).setVisible(false);
+            menu.findItem(R.id.navBilhetes).setVisible(false);
+            menu.findItem(R.id.navLogout).setTitle("Iniciar sessão");
+        }
+    }
 
     private void carregarFragmento(Fragment fragmento){
         getSupportFragmentManager()

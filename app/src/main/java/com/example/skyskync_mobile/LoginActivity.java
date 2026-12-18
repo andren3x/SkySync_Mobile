@@ -1,6 +1,8 @@
 package com.example.skyskync_mobile;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -89,5 +91,20 @@ public class LoginActivity extends AppCompatActivity implements LoginListener { 
 
         Intent intent = new Intent(this, RegistoActivity.class);
         startActivity(intent);
+    }
+
+    public void onClickContinuarSemConta(View view) {
+        SharedPreferences shared = getSharedPreferences("DADOS_USER", Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = shared.edit();
+
+        //Remove o token e o username da sessão anterior para o visitante não aceder a essa conta
+        editor.remove(MenuMainActivity.TOKEN);
+        editor.remove(MenuMainActivity.USERNAME);
+        editor.apply();
+
+        // abre o menu sem enviar username nem token no intent
+        Intent intent = new Intent(this, MenuMainActivity.class);
+        startActivity(intent);
+        finish();
     }
 }
