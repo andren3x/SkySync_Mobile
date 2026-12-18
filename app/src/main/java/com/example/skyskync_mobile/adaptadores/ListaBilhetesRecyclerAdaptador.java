@@ -89,20 +89,26 @@ public class ListaBilhetesRecyclerAdaptador extends RecyclerView.Adapter<ListaBi
 
             // o bilhete só guarda o voo_id: o voo completo vem do singleton
             Voo voo = SingletonGestorSkySync.getInstance(binding.getRoot().getContext()).getVoo(bilhete.getVoo_id());
-            binding.tvRotaVoo.setText(voo.getOrigem() + " → " + voo.getDestino());
 
+            // se o voo não veio da API, mostra só o número do bilhete (evita o crash)
+            if (voo == null) {
+                binding.tvRotaVoo.setText(bilhete.getNumero());
+                binding.tvDetalhesVoo.setText("");
+            } else {
+                binding.tvRotaVoo.setText(voo.getOrigem() + " → " + voo.getDestino());
 
-            String data = voo.getHora_partida_prevista();          // "2026-10-29 10:00:00"
-            String dia = data.substring(8, 10) + "/" + data.substring(5, 7);   // "29/10"
-            String hora = data.substring(11, 16);                  // "10:00"
+                String data = voo.getHora_partida_prevista();          // "2026-10-29 10:00:00"
+                String dia = data.substring(8, 10) + "/" + data.substring(5, 7);   // "29/10"
+                String hora = data.substring(11, 16);                  // "10:00"
 
-            String detalhes = voo.getNumero() + " · " + dia + " · " + hora;
+                String detalhes = voo.getNumero() + " · " + dia + " · " + hora;
 
-            // A porta só aparece se o voo já tiver uma
-            if (voo.getPorta_embarque() != null) {
-                detalhes += " · porta " + voo.getPorta_embarque();
+                // A porta só aparece se o voo já tiver uma
+                if (voo.getPorta_embarque() != null) {
+                    detalhes += " · porta " + voo.getPorta_embarque();
+                }
+                binding.tvDetalhesVoo.setText(detalhes);
             }
-            binding.tvDetalhesVoo.setText(detalhes);
 
 
             // estado do bilhete -> texto da etiqueta

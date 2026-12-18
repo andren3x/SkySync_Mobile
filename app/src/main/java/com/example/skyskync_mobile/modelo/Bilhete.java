@@ -1,70 +1,31 @@
 package com.example.skyskync_mobile.modelo;
 
+import java.util.ArrayList;
+
 public class Bilhete {
 
-    private int id, passageiro_id, voo_id;
-    private String numero, estado, data_compra, data_check_in;
-    private boolean check_in;
+    private int id;
     private double preco_total;
+    private boolean check_in;
+    private String aeroportoOrigem, aeroportoDestino, numero_voo, numero_bilhete, data_partida, porta_embarque, estado;
 
-    //Provavelmente o campo passageiro_id e data_check_in
-    //não vão ser utilizados - Ainda para avaliar
-
-    public Bilhete(int id, String numero, int passageiro_id, int voo_id, double preco_total, boolean check_in, String estado, String data_compra, String data_check_in)
-    {
-        this.id = id;
-        this.passageiro_id = passageiro_id;
-        this.voo_id = voo_id;
-        this.numero = numero;
-        this.estado = estado;
-        this.data_compra = data_compra;
-        this.data_check_in = data_check_in;
-        this.check_in = check_in;
-        this.preco_total = preco_total;
-    }
+    private ArrayList<Escala> escalas;
+    private ArrayList<Bagagem> bagagens;
 
     public int getId() {
         return id;
     }
 
-    public int getPassageiro_id() {
-        return passageiro_id;
+    public void setId(int id) {
+        this.id = id;
     }
 
-    public int getVoo_id() {
-        return voo_id;
+    public double getPreco() {
+        return preco;
     }
 
-    public String getNumero() {
-        return numero;
-    }
-
-    public void setNumero(String numero) {
-        this.numero = numero;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public void setEstado(String estado) {
-        this.estado = estado;
-    }
-
-    public String getData_compra() {
-        return data_compra;
-    }
-
-    public void setData_compra(String data_compra) {
-        this.data_compra = data_compra;
-    }
-
-    public String getData_check_in() {
-        return data_check_in;
-    }
-
-    public void setData_check_in(String data_check_in) {
-        this.data_check_in = data_check_in;
+    public void setPreco(double preco) {
+        this.preco = preco;
     }
 
     public boolean isCheck_in() {
@@ -75,11 +36,76 @@ public class Bilhete {
         this.check_in = check_in;
     }
 
-    public double getPreco_total() {
-        return preco_total;
+    public String getOrigem_voo() {
+        return origem_voo;
     }
 
-    public void setPreco_total(double preco_total) {
-        this.preco_total = preco_total;
+    public void setOrigem_voo(String origem_voo) {
+        this.origem_voo = origem_voo;
+    }
+
+    public String getAeroportoDestino() {
+        return aeroportoDestino;
+    }
+
+    public void setAeroportoDestino(String aeroportoDestino) {
+        this.aeroportoDestino = aeroportoDestino;
+    }
+
+    public String getNumero_voo() {
+        return numero_voo;
+    }
+
+    public void setNumero_voo(String numero_voo) {
+        this.numero_voo = numero_voo;
+    }
+
+    public String getNumero_bilhete() {
+        return numero_bilhete;
+    }
+
+    public void setNumero_bilhete(String numero_bilhete) {
+        this.numero_bilhete = numero_bilhete;
+    }
+
+    public String getData_partida() {
+        return data_partida;
+    }
+
+    public void setData_partida(String data_partida) {
+        this.data_partida = data_partida;
+    }
+
+    public String getPorta_embarque() {
+        return porta_embarque;
+    }
+
+    public void setPorta_embarque(String porta_embarque) {
+        this.porta_embarque = porta_embarque;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
+    }
+
+    public ArrayList<Escala> getEscalas() {
+        return escalas;
+    }
+
+    public void setEscalas(ArrayList<Escala> escalas) {
+        this.escalas = escalas;
+    }
+
+    public ArrayList<Bagagem> getBagagens() {
+        return bagagens;
+    }
+
+    public void setBagagens(ArrayList<Bagagem> bagagens) {
+        this.bagagens = bagagens;
     }
 }
+
