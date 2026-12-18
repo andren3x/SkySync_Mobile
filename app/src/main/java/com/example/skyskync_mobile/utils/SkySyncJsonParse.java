@@ -158,28 +158,36 @@ public class SkySyncJsonParse {
         return bilhete;
     }
 
-    public static Bilhete parserJsonMeusBilhetes(String response) {
-        Bilhete bilhete = null;
+    public static ArrayList<Bilhete> parserJsonMeusBilhetes(JSONArray response) {
+        ArrayList<Bilhete> bilhetes = new ArrayList<>();
         try {
-            JSONObject bilheteJson = new JSONObject(response);
+            for (int i = 0; i < response.length(); i++) {
+                JSONObject bilheteJson = (JSONObject) response.get(i);
+                JSONObject vooJson = bilheteJson.getJSONObject("voo");              // ← NOVO: os dados do voo vêm dentro de "voo"
 
-            int id = bilheteJson.getInt("id");
+                // dados do bilhete
+                int id = bilheteJson.getInt("id");
+                String estado = bilheteJson.getString("estado");
+                boolean check_in = bilheteJson.optInt("check_in") == 1;
 
-            String estado = bilheteJson.getString("estado");
-            String numero_voo = bilheteJson.getString("numero_voo"); //Contém letras
-            boolean check_in = bilheteJson.getBoolean("check_in");
-            String data = bilheteJson.getString("data_partida");
-            String origem = bilheteJson.getString("origem");
-            String destino = bilheteJson.getString("destino");
-            String porta = bilheteJson.getString("porta");
+                // dados do voo
+                String numero_voo = vooJson.getString("numero_voo");                // ← ERA: bilheteJson
+                String data = vooJson.getString("data_partida");                    // ← ERA: bilheteJson
+                String origem = vooJson.getString("origem");                        // ← ERA: bilheteJson
+                String destino = vooJson.getString("destino");                      // ← ERA: bilheteJson
 
+                // a porta pode vir a null (voo ainda sem porta atribuída)
+                String porta = null;                                                // ← NOVO
+                if (!vooJson.isNull("porta"))
+                    porta = vooJson.getString("porta");
 
-            bilhete = new Bilhete(id, estado, numero_voo, check_in, data, origem, destino, porta );
-
+                Bilhete bilhete = new Bilhete(id, estado, numero_voo, check_in, data, origem, destino, porta);
+                bilhetes.add(bilhete);
+            }
         } catch (JSONException e) {
-            throw new RuntimeException(e);
+            e.printStackTrace();
         }
-        return bilhete;
+        return bilhetes;
     }
 
 
