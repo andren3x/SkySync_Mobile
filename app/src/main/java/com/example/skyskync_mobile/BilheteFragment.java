@@ -96,8 +96,9 @@ public class BilheteFragment extends Fragment implements BilheteListener {
 
     @Override
     public void onRefreshListaBilhetes(ArrayList<Bilhete> bilhetes) {
-
+        // próximas viagens: só os ativos que ainda não aconteceram (o singleton filtra)
+        adaptadorProximas.atualizarLista(SingletonGestorSkySync.getInstance(requireContext()).getProximasViagens());
+        // histórico: todos os bilhetes do passageiro
         adaptadorMeusBilhetes.atualizarLista(bilhetes);
-        //binding.tvResultados.setText(voos.size() + " voos encontrados · preço por passageiro");
     }
 }
