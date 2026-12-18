@@ -11,7 +11,9 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.JsonRequest;
 import com.android.volley.toolbox.Volley;
+import com.example.skyskync_mobile.listeners.AeroportoListener;
 import com.example.skyskync_mobile.listeners.CompraListener;   // NOVO
 import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.listeners.PerfilListener;
@@ -465,4 +467,39 @@ public class SingletonGestorSkySync {
 
     //endregion
 
+
+    //region AEROPORTO
+
+    // GET .../api/aeroportos   (sem token), dropdowns Origem e Destino da Pesquisa
+    public void getAeroportosAPI(final Context context, final AeroportoListener listener) {
+
+        // verificar se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            // a resposta é uma lista
+            JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,
+                    getEnderecoAPI(context) + "aeroportos", null, new Response.Listener<JSONArray>() {
+                @Override
+                public void onResponse(JSONArray jsonArray) {
+                    // converter o Json em aeroportos
+                    ArrayList<Aeroporto> aeroportos = SkySyncJsonParse.parserJsonAeroportos(jsonArray);
+                    // avisar o fragmento
+                    if (listener != null) {
+                        listener.onRefreshListaAeroportos(aeroportos);
+                    }
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError volleyError) {
+                    Toast.makeText(context, "Erro ao carregar aeroportos", Toast.LENGTH_SHORT).show();
+                }
+            });
+
+            // colocar o pedido na fila do Volley, é aqui que é enviado
+            volleyQueue.add(req);
+        }
+    }
+
+    //endregion
 }

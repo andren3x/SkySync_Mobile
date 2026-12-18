@@ -26,12 +26,10 @@
                 android:text="Origem"
                 android:textSize="12sp" />
 
-            <EditText
-                android:id="@+id/etOrigem"
+            <Spinner
+                android:id="@+id/spOrigem"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Lisboa (LIS)"
-                android:inputType="text" />
+                android:layout_height="48dp" />
         </LinearLayout>
 
         <LinearLayout
@@ -47,12 +45,10 @@
                 android:text="Destino"
                 android:textSize="12sp" />
 
-            <EditText
-                android:id="@+id/etDestino"
+            <Spinner
+                android:id="@+id/spDestino"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Roma (FCO)"
-                android:inputType="text" />
+                android:layout_height="48dp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -80,8 +76,11 @@
                 android:id="@+id/etData"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="14/11/2026"
-                android:inputType="date" />
+                android:hint="Qualquer data"
+                android:inputType="date"
+                android:focusable="false"
+                android:clickable="true"
+                android:cursorVisible="false"/>
         </LinearLayout>
 
 

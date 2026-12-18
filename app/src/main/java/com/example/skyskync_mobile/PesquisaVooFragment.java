@@ -1,5 +1,6 @@
 package com.example.skyskync_mobile;
 
+import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -9,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.DatePicker;
 import android.widget.Toast;
 
 
@@ -19,7 +21,8 @@ import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 import com.example.skyskync_mobile.modelo.Voo;
 
 import java.util.ArrayList;
-
+import java.util.Calendar;
+import java.util.Locale;
 
 
 public class PesquisaVooFragment extends Fragment implements VooListener {
@@ -54,8 +57,19 @@ public class PesquisaVooFragment extends Fragment implements VooListener {
 
         pesquisarVoos(); // pede os voos
 
+
+        // click no campo da data
+        binding.etData.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                abrirCalendario();
+            }
+        });
+
         return binding.getRoot(); // o ecrã aparece
     }
+
+
 
     private void configurarRecyclerView() {
 
@@ -89,6 +103,33 @@ public class PesquisaVooFragment extends Fragment implements VooListener {
 
         SingletonGestorSkySync.getInstance(requireContext())
                 .pesquisarVoosAPI(data, requireContext(), this);
+    }
+
+
+    // abre o calendário e escreve a data escolhida no campo, formato da API: AAAA-MM-DD
+    private void abrirCalendario() {
+
+        //ir buscar o calendario no dia de hoje
+        Calendar hoje = Calendar.getInstance();
+        int ano = hoje.get(Calendar.YEAR);
+        int mes = hoje.get(Calendar.MONTH);
+        int dia = hoje.get(Calendar.DAY_OF_MONTH);
+
+        DatePickerDialog calendario = new DatePickerDialog(requireContext(), new DatePickerDialog.OnDateSetListener() {
+            @Override
+            public void onDateSet(DatePicker view, int anoEscolhido, int mesEscolhido, int diaEscolhido) {
+
+                // janeiro comeca em 0
+                String data = String.format(Locale.getDefault(), "%04d-%02d-%02d",
+                        anoEscolhido, mesEscolhido + 1, diaEscolhido);
+                binding.etData.setText(data);
+            }
+        }, ano, mes, dia);
+
+        // não deixa escolher dias que já passaram
+        calendario.getDatePicker().setMinDate(hoje.getTimeInMillis());
+
+        calendario.show();
     }
 
 

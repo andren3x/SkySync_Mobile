@@ -4,7 +4,7 @@ public class Aeroporto {
 
     // atributos (faltavam estes)
     private int id;
-    private String nome, codigo;
+    private String nome, codigo;  // codigo -> codigo iata
 
     public Aeroporto(int id, String nome, String codigo) {
         this.id = id;
@@ -27,6 +27,7 @@ public class Aeroporto {
     // o Spinner usa o toString() para saber que texto mostrar em cada opção, ex: "Lisboa (LIS)"
     @Override
     public String toString() {
+
         return nome + " (" + codigo + ")";
     }
 }

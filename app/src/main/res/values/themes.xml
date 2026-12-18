@@ -6,6 +6,10 @@
         <item name="colorOnPrimary">@color/branco</item>
         <item name="android:colorBackground">@color/perola</item>
         <item name="android:statusBarColor">@color/azul_escuro</item>
+        <!-- cor de destaque: cabeçalho e dia escolhido do calendário -->
+        <item name="colorAccent">@color/azul_escuro</item>
+        <!-- fundo das janelas, calendário, AlertDialog, a branco em vez de roxo -->
+        <item name="colorSurface">@color/branco</item>
     </style>
 
     <style name="Theme.SkySkync_Mobile" parent="Base.Theme.SkySkync_Mobile" />
