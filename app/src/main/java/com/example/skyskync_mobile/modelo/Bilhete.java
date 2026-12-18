@@ -29,11 +29,12 @@ public class Bilhete {
     }
 
 
-    public Bilhete(int id, String estado, String numero_voo, boolean check_in, String aeroportoOrigem, String aeroportoDestino, String porta_embarque) {
+    public Bilhete(int id, String estado, String numero_voo, boolean check_in,String data_partida, String aeroportoOrigem, String aeroportoDestino, String porta_embarque) {
         this.id = id;
         this.estado = estado;
         this.numero_voo = numero_voo;
         this.check_in = check_in;
+        this.data_partida = data_partida;
         this.aeroportoOrigem = aeroportoOrigem;
         this.aeroportoDestino = aeroportoDestino;
         this.porta_embarque = porta_embarque;

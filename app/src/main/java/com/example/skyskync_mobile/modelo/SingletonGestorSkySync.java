@@ -22,7 +22,11 @@ import com.example.skyskync_mobile.listeners.BilheteListener;
 import com.example.skyskync_mobile.listeners.DetalheBilheteListener;
 import com.example.skyskync_mobile.listeners.TiposBagagemListener;
 import com.example.skyskync_mobile.utils.SkySyncJsonParse;
+
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+
 import com.example.skyskync_mobile.listeners.VooListener;
 
 import org.json.JSONArray;
@@ -104,16 +108,23 @@ public class SingletonGestorSkySync {
     }
 
     // Próximas viagens: bilhetes ainda por usar (pago ou reservado)
+    // Próximas viagens: bilhetes ativos (não cancelados nem utilizados) cujo voo ainda não partiu
     public ArrayList<Bilhete> getProximasViagens() {
+        // data de agora no mesmo formato que vem da API: "2026-12-18 16:20:00"
+        String agora = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
+
         ArrayList<Bilhete> lista = new ArrayList<>();
         for (Bilhete bilhete : bilhetes) {
-            if (!bilhete.getEstado().equals("utilizado") && !bilhete.getEstado().equals("cancelado")) {
+            boolean ativo = !bilhete.getEstado().equals("utilizado") && !bilhete.getEstado().equals("cancelado");
+            // as datas neste formato podem comparar-se como texto: maior = mais tarde
+            boolean futuro = bilhete.getData_partida().compareTo(agora) > 0;
+
+            if (ativo && futuro) {
                 lista.add(bilhete);
             }
         }
         return lista;
     }
-
     // Histórico de bilhetes: o contrário das próximas viagens
     public ArrayList<Bilhete> getHistorico() {
         ArrayList<Bilhete> lista = new ArrayList<>();
@@ -471,7 +482,6 @@ public class SingletonGestorSkySync {
     // GET .../api/bilhetes/meus?access-token=...
     // igual ao getAllLivrosAPI da ficha 8: a resposta é um JsonArray
     public void getBilhetesAPI(final Context context, final BilheteListener listener) {
-        // primeiro ver se temos internet
         if (!SkySyncJsonParse.isConnectionInternet(context)) {
             Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
         } else {
@@ -479,12 +489,9 @@ public class SingletonGestorSkySync {
                     getEnderecoAPI(context) + "bilhetes/meus?access-token=" + getToken(context),
                     null, new Response.Listener<JSONArray>() {
                 @Override
-                public void onResponse(JSONArray jsonArray) {
-                    // converte o JsonArray em objetos java e guarda no singleton
-                    // assim o getProximasViagens e o getHistorico já trabalham com os bilhetes da API
-                    bilhetes = SkySyncJsonParse.parserJsonBilhetes(jsonArray);
+                public void onResponse(JSONArray jsonArray) {          // ← ERA: JSONObject jsonArray
+                    bilhetes = SkySyncJsonParse.parserJsonMeusBilhetes(jsonArray);
 
-                    // o fragment que se registou como listener configura as listas
                     if (listener != null)
                         listener.onRefreshListaBilhetes(new ArrayList<>(bilhetes));
                 }
@@ -497,6 +504,7 @@ public class SingletonGestorSkySync {
             volleyQueue.add(req);
         }
     }
+
 
     //endregion
 
@@ -545,24 +553,30 @@ public class SingletonGestorSkySync {
         if (!SkySyncJsonParse.isConnectionInternet(context)) {
             Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
         } else {
-            // a resposta é uma lista
-            JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,
-                    getEnderecoAPI(context) + "aeroportos", null, new Response.Listener<JSONArray>() {
+            // a resposta é um objeto
+            JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET,
+                    getEnderecoAPI(context) + "aeroportos", null, new Response.Listener<JSONObject>() {
                 @Override
-                public void onResponse(JSONArray jsonArray) {
-                    // converter o Json em aeroportos
-                    ArrayList<Aeroporto> aeroportos = SkySyncJsonParse.parserJsonAeroportos(jsonArray);
-                    // avisar o fragmento
-                    if (listener != null) {
-                        listener.onRefreshListaAeroportos(aeroportos);
+                public void onResponse(JSONObject jsonObject) {
+                    try {
+                        // tirar as duas listas do objeto e converter cada uma em aeroportos
+                        ArrayList<Aeroporto> origens = SkySyncJsonParse.parserJsonAeroportos(jsonObject.getJSONArray("origens"));
+                        ArrayList<Aeroporto> destinos = SkySyncJsonParse.parserJsonAeroportos(jsonObject.getJSONArray("destinos"));
+
+                        // avisar o fragmento
+                        if (listener != null) {
+                            listener.onRefreshListaAeroportos(origens, destinos);
+                        }
+                    } catch (JSONException e) {
+                        throw new RuntimeException(e);
                     }
-                }
-            }, new Response.ErrorListener() {
-                @Override
-                public void onErrorResponse(VolleyError volleyError) {
-                    Toast.makeText(context, "Erro ao carregar aeroportos", Toast.LENGTH_SHORT).show();
-                }
-            });
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError volleyError) {
+                Toast.makeText(context, "Erro ao carregar aeroportos", Toast.LENGTH_SHORT).show();
+            }
+        });
 
             // colocar o pedido na fila do Volley, é aqui que é enviado
             volleyQueue.add(req);
