@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 
+import com.example.skyskync_mobile.modelo.Aeroporto;
 import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.Passageiro;
 import com.example.skyskync_mobile.modelo.TipoBagagem;
@@ -18,13 +19,16 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 
 public class SkySyncJsonParse {
+    // Recebe a resposta do Login e retira o token
     // no login pretendo obter o token
     public static String parserJsonLogin(String response) {
 
         String token = null;
         try {
             JSONObject loginJson = new JSONObject(response);
+            // Aqui em baixo lê o campo "sucesso", que a API pos na resposta no ('sucess => true ) no actionLogin
             if (loginJson.getBoolean("success")) {
+                // Lê o campo "token", que é o auth_key mandado na resposta
                 token = loginJson.getString("token");
             }
         } catch (JSONException e) {
@@ -99,14 +103,17 @@ public class SkySyncJsonParse {
             String numero_voo = bilheteJson.getString("numero_voo"); //Contém letras
             double preco_total = bilheteJson.getDouble("preco_total");
 
+
             // na BD o check_in é 0 ou 1 -> passa a true/false
             // acabado de comprar vem null -> optInt devolve 0 -> false
+
 
             boolean check_in = bilheteJson.optInt("check_in") == 1;
             String aeroportoOrigem = bilheteJson.getString("aeroportoOrigem");
             String aeroportoDestino = bilheteJson.getString("aeroportoDestino");
             String porta_embarque = bilheteJson.getString("porta_embarque");
             // acabado de comprar ainda não tem check-in -> vem null
+
 
             String data_check_in = null;
             if (!bilheteJson.isNull("data_check_in"))
@@ -165,6 +172,31 @@ public class SkySyncJsonParse {
         return voos;
     }
 
+
+    // recebe a lista de aeroportos da API e transforma em ArrayList<Aeroporto>
+    public static ArrayList<Aeroporto> parserJsonAeroportos(JSONArray listaAeroportos) {
+
+        ArrayList<Aeroporto> aeroportos = new ArrayList<>();
+
+        try {
+            for (int i = 0; i < listaAeroportos.length(); i++) {
+
+                JSONObject aeroportoJson = listaAeroportos.getJSONObject(i);
+
+                int id = aeroportoJson.getInt("id");
+                String nome = aeroportoJson.getString("nome");
+                String codigo = aeroportoJson.getString("codigo_iata");
+
+                aeroportos.add(new Aeroporto(id, nome, codigo));
+            }
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
+
+        return aeroportos;
+    }
+
+
     // GET bilhetes do passageiro
     // a API devolve um JsonArray; cada elemento é um JsonObject com um bilhete (e o voo dentro)
     public static ArrayList<Bilhete> parserJsonBilhetes(JSONArray response) {
@@ -194,8 +226,4 @@ public class SkySyncJsonParse {
         }
         return bilhetes;
     }
-
-
-
-
 }

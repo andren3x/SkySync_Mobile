@@ -35,6 +35,7 @@ public class PesquisaVooFragment extends Fragment implements VooListener {
 
     }
 
+    // O Fragmento prepara a Lista ainda (Vazia!)
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
 
@@ -43,6 +44,7 @@ public class PesquisaVooFragment extends Fragment implements VooListener {
 
         configurarRecyclerView();
 
+        // o botão fica pronto
         binding.btnPesquisar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -50,9 +52,9 @@ public class PesquisaVooFragment extends Fragment implements VooListener {
             }
         });
 
-        pesquisarVoos();
+        pesquisarVoos(); // pede os voos
 
-        return binding.getRoot();
+        return binding.getRoot(); // o ecrã aparece
     }
 
     private void configurarRecyclerView() {
@@ -60,7 +62,7 @@ public class PesquisaVooFragment extends Fragment implements VooListener {
         // a lista começa vazia, os voos vêm da API quando se carrega em Pesquisar
         voos = new ArrayList<>();
 
-        // definir a ação do listener do fragmento
+        // o que fazer no click de um voo
         listener = new ListaVoosRecyclerAdaptador.OnVooClickListener() {
             @Override
             public void onVooClick(Voo voo) {
@@ -70,15 +72,14 @@ public class PesquisaVooFragment extends Fragment implements VooListener {
                 startActivity(intent);
             }
         };
-
-
-        // inicializar o adaptador com a lista e o listener
+        //  adaptador com a lista e o listener
         adaptador = new ListaVoosRecyclerAdaptador(voos, listener);
-        // definir a forma como os livros são apresentados => lista
+        // definir a forma como os livros são apresentados, em lista vertical
         binding.rvVoos.setLayoutManager(new LinearLayoutManager(requireContext()));
-        // associar o adaptador à RecyclerView => rvLivros
+        // liga o adaptador à RecyclerView
         binding.rvVoos.setAdapter(adaptador);
 
+        // salta outra vez para o onCreateView();
     }
 
 
