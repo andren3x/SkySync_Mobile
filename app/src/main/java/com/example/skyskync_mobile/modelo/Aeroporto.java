@@ -28,6 +28,9 @@ public class Aeroporto {
     @Override
     public String toString() {
 
+        // a opção "Qualquer" não tem código => mostra só o nome
+        if (codigo.isEmpty())
+            return nome;
         return nome + " (" + codigo + ")";
     }
 }

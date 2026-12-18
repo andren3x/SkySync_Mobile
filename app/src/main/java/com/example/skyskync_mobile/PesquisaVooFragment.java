@@ -10,13 +10,16 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.DatePicker;
 import android.widget.Toast;
 
 
 import com.example.skyskync_mobile.adaptadores.ListaVoosRecyclerAdaptador;
 import com.example.skyskync_mobile.databinding.FragmentPesquisaVooBinding;
+import com.example.skyskync_mobile.listeners.AeroportoListener;
 import com.example.skyskync_mobile.listeners.VooListener;
+import com.example.skyskync_mobile.modelo.Aeroporto;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 import com.example.skyskync_mobile.modelo.Voo;
 
@@ -25,7 +28,7 @@ import java.util.Calendar;
 import java.util.Locale;
 
 
-public class PesquisaVooFragment extends Fragment implements VooListener {
+public class PesquisaVooFragment extends Fragment implements VooListener, AeroportoListener {
 
     private FragmentPesquisaVooBinding binding;
 
@@ -54,6 +57,9 @@ public class PesquisaVooFragment extends Fragment implements VooListener {
                 pesquisarVoos();
             }
         });
+
+        // vai buscar os aeroportos à API para colocar nas dropdowns
+        SingletonGestorSkySync.getInstance(requireContext()).getAeroportosAPI(requireContext(), this);
 
         pesquisarVoos(); // pede os voos
 
@@ -140,4 +146,20 @@ public class PesquisaVooFragment extends Fragment implements VooListener {
         binding.tvResultados.setText(voos.size() + " voos encontrados · preço por passageiro");
     }
 
+    @Override
+    public void onRefreshListaAeroportos(ArrayList<Aeroporto> aeroportos) {
+
+        // 1ª opção: "Qualquer", id 0
+        aeroportos.add(0, new Aeroporto(0, "Qualquer", ""));
+
+        // o ArrayAdapter liga a lista ao Spinner, usa o toString() de cada Aeroporto
+        ArrayAdapter<Aeroporto> adaptadorOrigem = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_dropdown_item, aeroportos);
+
+        ArrayAdapter<Aeroporto> adaptadorDestino = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_dropdown_item, aeroportos);
+
+        binding.spOrigem.setAdapter(adaptadorOrigem);
+        binding.spDestino.setAdapter(adaptadorDestino);
+    }
 }
