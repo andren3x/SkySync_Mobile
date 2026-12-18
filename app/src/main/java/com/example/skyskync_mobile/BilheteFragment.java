@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.example.skyskync_mobile.adaptadores.ListaBilhetesRecyclerAdaptador;
+import com.example.skyskync_mobile.adaptadores.ListaVoosRecyclerAdaptador;
 import com.example.skyskync_mobile.databinding.FragmentBilheteBinding;
 import com.example.skyskync_mobile.listeners.BilheteListener;
 import com.example.skyskync_mobile.modelo.Bilhete;
@@ -23,6 +24,8 @@ public class BilheteFragment extends Fragment implements BilheteListener {
     private FragmentBilheteBinding binding;
     private ArrayList<Bilhete> proximosVoos;
     private ArrayList<Bilhete> historico;
+    private ArrayList<Bilhete> bilhetes;
+    private ListaVoosRecyclerAdaptador adaptadorMeusBilhetes;
     private ListaBilhetesRecyclerAdaptador adaptadorProximas;
     private ListaBilhetesRecyclerAdaptador adaptadorHistorico;
     private ListaBilhetesRecyclerAdaptador.OnBilheteClickListener listener; // o mesmo listener serve para as duas listas
@@ -64,6 +67,8 @@ public class BilheteFragment extends Fragment implements BilheteListener {
         proximosVoos = SingletonGestorSkySync.getInstance(requireContext()).getProximasViagens();
         historico = SingletonGestorSkySync.getInstance(requireContext()).getHistorico();
 
+        bilhetes = new ArrayList<>();
+
         // definir a ação do listener do fragmento: abre o detalhe do bilhete clicado
         listener = new ListaBilhetesRecyclerAdaptador.OnBilheteClickListener() {
             @Override
@@ -72,7 +77,15 @@ public class BilheteFragment extends Fragment implements BilheteListener {
                 intent.putExtra(DetalheBilheteActivity.DETALHEBILHETE, bilhete.getId());
                 startActivity(intent);
             }
+
+            adaptadorMeusBilhetes = new ListaBilhetesRecyclerAdaptador(voos, listener);
+            // definir a forma como os livros são apresentados, em lista vertical
+             binding.rvVoos.setLayoutManager(new LinearLayoutManager(requireContext()));
+            // liga o adaptador à RecyclerView
+        binding.rvVoos.setAdapter(adaptador);
         };
+
+
 
         // inicializar os adaptadores com a lista e o listener
         // o listener porque o adaptador precisa de saber a quem avisar, que é o fragment

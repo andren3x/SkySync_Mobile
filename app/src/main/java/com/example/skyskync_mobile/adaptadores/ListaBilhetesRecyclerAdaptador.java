@@ -79,8 +79,7 @@ public class ListaBilhetesRecyclerAdaptador extends RecyclerView.Adapter<ListaBi
             super(binding.getRoot());   // o cartão inteiro
             this.binding = binding;
         }
-
-
+        
 
         // coloca os dados do bilhete no item_lista_bilhete.xml
         public void bind(Bilhete bilhete, OnBilheteClickListener listener) {
