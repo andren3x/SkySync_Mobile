@@ -28,6 +28,17 @@ public class Bilhete {
         this.bagagens = new ArrayList<>();
     }
 
+
+    public Bilhete(int id, String estado, String numero_voo, boolean check_in, String aeroportoOrigem, String aeroportoDestino, String porta_embarque) {
+        this.id = id;
+        this.estado = estado;
+        this.numero_voo = numero_voo;
+        this.check_in = check_in;
+        this.aeroportoOrigem = aeroportoOrigem;
+        this.aeroportoDestino = aeroportoDestino;
+        this.porta_embarque = porta_embarque;
+    }
+
     public int getId() {
         return id;
     }
