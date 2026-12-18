@@ -7,8 +7,8 @@ public class Bilhete {
     private int id;
     private double preco_total;
     private boolean check_in;
-    private String aeroportoOrigem, aeroportoDestino, numero_voo, numero_bilhete, data_partida, porta_embarque, estado, passageiro_nome;
-    private ArrayList<Escala> escalas;
+    private String aeroportoOrigem, aeroportoDestino, numero_voo, numero_bilhete, data_partida, porta_embarque, estado;
+
     private ArrayList<Bagagem> bagagens;
 
     public Bilhete(int id, double preco_total, boolean check_in, String aeroportoOrigem, String aeroportoDestino, String numero_voo, String numero_bilhete, String data_partida, String porta_embarque, String estado) {
@@ -24,21 +24,10 @@ public class Bilhete {
         this.estado = estado;
 
         // as listas começam vazias (não vêm no construtor)
-        this.escalas = new ArrayList<>();
+        //this.escalas = new ArrayList<>();
         this.bagagens = new ArrayList<>();
     }
 
-
-    public Bilhete(int id, String estado, String numero_voo, boolean check_in,String data_partida, String aeroportoOrigem, String aeroportoDestino, String porta_embarque, String passageiro) {
-        this.id = id;
-        this.estado = estado;
-        this.numero_voo = numero_voo;
-        this.check_in = check_in;
-        this.data_partida = data_partida;
-        this.aeroportoOrigem = aeroportoOrigem;
-        this.aeroportoDestino = aeroportoDestino;
-        this.porta_embarque = porta_embarque;
-    }
 
     public int getId() {
         return id;
@@ -120,13 +109,6 @@ public class Bilhete {
         this.estado = estado;
     }
 
-    public ArrayList<Escala> getEscalas() {
-        return escalas;
-    }
-
-    public void setEscalas(ArrayList<Escala> escalas) {
-        this.escalas = escalas;
-    }
 
     public ArrayList<Bagagem> getBagagens() {
         return bagagens;
@@ -136,11 +118,4 @@ public class Bilhete {
         this.bagagens = bagagens;
     }
 
-    public String getPassageiro_nome() {
-        return passageiro_nome;
-    }
-
-    public void setPassageiro_nome(String passageiro_nome) {
-        this.passageiro_nome = passageiro_nome;
-    }
 }
