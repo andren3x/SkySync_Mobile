@@ -93,7 +93,7 @@ public class SkySyncJsonParse {
     }
 
     // a API devolve o bilhete criado num JsonObject (resposta do actionComprar)
-    public static Bilhete parserJsonBilhete(String response) {
+    public static Bilhete parserJsonDetalheBilhete(String response) {
         Bilhete bilhete = null;
         try {
             JSONObject bilheteJson = new JSONObject(response);
