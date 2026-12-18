@@ -106,6 +106,15 @@ public class SingletonGestorSkySync {
         }
         return null;
     }
+    // procura um bilhete pelo id (igual ao getVoo / getLivro da ficha 8)
+    public Bilhete getBilhete(int id) {
+        for (Bilhete bilhete : bilhetes) {
+            if (bilhete.getId() == id) {
+                return bilhete;
+            }
+        }
+        return null;
+    }
 
     // Próximas viagens: bilhetes ainda por usar (pago ou reservado)
     // Próximas viagens: bilhetes ativos (não cancelados nem utilizados) cujo voo ainda não partiu

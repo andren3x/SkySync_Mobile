@@ -158,30 +158,53 @@ public class SkySyncJsonParse {
         return bilhete;
     }
 
+    // GET bilhetes/meus -> cada bilhete tem o voo dentro ("voo": {...}) e as malas ("bagagens": [...])
+    // GET bilhetes/meus -> cada bilhete tem o voo dentro ("voo": {...}) e as malas ("bagagens": [...])
     public static ArrayList<Bilhete> parserJsonMeusBilhetes(JSONArray response) {
         ArrayList<Bilhete> bilhetes = new ArrayList<>();
         try {
             for (int i = 0; i < response.length(); i++) {
                 JSONObject bilheteJson = (JSONObject) response.get(i);
-                JSONObject vooJson = bilheteJson.getJSONObject("voo");              // ← NOVO: os dados do voo vêm dentro de "voo"
+                JSONObject vooJson = bilheteJson.getJSONObject("voo");      // os dados do voo vêm dentro do bilhete
 
                 // dados do bilhete
                 int id = bilheteJson.getInt("id");
+                String numero_bilhete = bilheteJson.getString("numero");
                 String estado = bilheteJson.getString("estado");
-                boolean check_in = bilheteJson.optInt("check_in") == 1;
+                boolean check_in = bilheteJson.optInt("check_in") == 1;     // na BD é 0 ou 1
+                double preco_total = bilheteJson.getDouble("preco_total");
 
                 // dados do voo
-                String numero_voo = vooJson.getString("numero_voo");                // ← ERA: bilheteJson
-                String data = vooJson.getString("data_partida");                    // ← ERA: bilheteJson
-                String origem = vooJson.getString("origem");                        // ← ERA: bilheteJson
-                String destino = vooJson.getString("destino");                      // ← ERA: bilheteJson
+                String numero_voo = vooJson.getString("numero_voo");
+                String data = vooJson.getString("data_partida");
+                String origem = vooJson.getString("origem");
+                String destino = vooJson.getString("destino");
 
                 // a porta pode vir a null (voo ainda sem porta atribuída)
-                String porta = null;                                                // ← NOVO
+                String porta = null;
                 if (!vooJson.isNull("porta"))
                     porta = vooJson.getString("porta");
 
-                Bilhete bilhete = new Bilhete(id, estado, numero_voo, check_in, data, origem, destino, porta);
+                // construtor de 10 (é o que cria a lista de bagagens vazia)
+                Bilhete bilhete = new Bilhete(id, preco_total, check_in, origem, destino,
+                        numero_voo, numero_bilhete, data, porta, estado);
+
+                // malas do bilhete: cada elemento é um JsonObject com uma mala
+                JSONArray bagagensJson = bilheteJson.getJSONArray("bagagens");
+                for (int j = 0; j < bagagensJson.length(); j++) {
+                    JSONObject bagagemJson = (JSONObject) bagagensJson.get(j);
+
+                    int idBagagem = bagagemJson.getInt("id");
+                    int tipo_bagagem_id = bagagemJson.getInt("tipo_bagagem_id");
+                    // a mala de mão pode vir sem peso/preço (null) -> optDouble devolve 0
+                    double peso = bagagemJson.optDouble("peso", 0);
+                    double preco = bagagemJson.optDouble("preco", 0);
+
+                    // a ordem tem de ser a do construtor da Bagagem
+                    Bagagem bagagem = new Bagagem(idBagagem, id, tipo_bagagem_id, peso, preco);
+                    bilhete.getBagagens().add(bagagem);
+                }
+
                 bilhetes.add(bilhete);
             }
         } catch (JSONException e) {
@@ -189,7 +212,6 @@ public class SkySyncJsonParse {
         }
         return bilhetes;
     }
-
 
     // recebe a lista de voos da API e transforma em ArrayList<Voo>
     public static ArrayList<Voo> parserJsonVoos(JSONArray listaVoos) {

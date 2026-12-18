@@ -7,7 +7,7 @@ public class Bilhete {
     private int id;
     private double preco_total;
     private boolean check_in;
-    private String aeroportoOrigem, aeroportoDestino, numero_voo, numero_bilhete, data_partida, porta_embarque, estado;
+    private String aeroportoOrigem, aeroportoDestino, numero_voo, numero_bilhete, data_partida, porta_embarque, estado, passageiro_nome;
     private ArrayList<Escala> escalas;
     private ArrayList<Bagagem> bagagens;
 
@@ -29,7 +29,7 @@ public class Bilhete {
     }
 
 
-    public Bilhete(int id, String estado, String numero_voo, boolean check_in,String data_partida, String aeroportoOrigem, String aeroportoDestino, String porta_embarque) {
+    public Bilhete(int id, String estado, String numero_voo, boolean check_in,String data_partida, String aeroportoOrigem, String aeroportoDestino, String porta_embarque, String passageiro) {
         this.id = id;
         this.estado = estado;
         this.numero_voo = numero_voo;
@@ -134,5 +134,13 @@ public class Bilhete {
 
     public void setBagagens(ArrayList<Bagagem> bagagens) {
         this.bagagens = bagagens;
+    }
+
+    public String getPassageiro_nome() {
+        return passageiro_nome;
+    }
+
+    public void setPassageiro_nome(String passageiro_nome) {
+        this.passageiro_nome = passageiro_nome;
     }
 }
