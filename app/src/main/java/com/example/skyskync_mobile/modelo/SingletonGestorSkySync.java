@@ -545,24 +545,30 @@ public class SingletonGestorSkySync {
         if (!SkySyncJsonParse.isConnectionInternet(context)) {
             Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
         } else {
-            // a resposta é uma lista
-            JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,
-                    getEnderecoAPI(context) + "aeroportos", null, new Response.Listener<JSONArray>() {
+            // a resposta é um objeto
+            JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET,
+                    getEnderecoAPI(context) + "aeroportos", null, new Response.Listener<JSONObject>() {
                 @Override
-                public void onResponse(JSONArray jsonArray) {
-                    // converter o Json em aeroportos
-                    ArrayList<Aeroporto> aeroportos = SkySyncJsonParse.parserJsonAeroportos(jsonArray);
-                    // avisar o fragmento
-                    if (listener != null) {
-                        listener.onRefreshListaAeroportos(aeroportos);
+                public void onResponse(JSONObject jsonObject) {
+                    try {
+                        // tirar as duas listas do objeto e converter cada uma em aeroportos
+                        ArrayList<Aeroporto> origens = SkySyncJsonParse.parserJsonAeroportos(jsonObject.getJSONArray("origens"));
+                        ArrayList<Aeroporto> destinos = SkySyncJsonParse.parserJsonAeroportos(jsonObject.getJSONArray("destinos"));
+
+                        // avisar o fragmento
+                        if (listener != null) {
+                            listener.onRefreshListaAeroportos(origens, destinos);
+                        }
+                    } catch (JSONException e) {
+                        throw new RuntimeException(e);
                     }
-                }
-            }, new Response.ErrorListener() {
-                @Override
-                public void onErrorResponse(VolleyError volleyError) {
-                    Toast.makeText(context, "Erro ao carregar aeroportos", Toast.LENGTH_SHORT).show();
-                }
-            });
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError volleyError) {
+                Toast.makeText(context, "Erro ao carregar aeroportos", Toast.LENGTH_SHORT).show();
+            }
+        });
 
             // colocar o pedido na fila do Volley, é aqui que é enviado
             volleyQueue.add(req);

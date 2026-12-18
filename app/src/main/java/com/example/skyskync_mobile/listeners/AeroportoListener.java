@@ -7,5 +7,5 @@ import java.util.ArrayList;
 // avisa o fragmento quando a API devolver a lista de aeroportos
 public interface AeroportoListener {
 
-    void onRefreshListaAeroportos(ArrayList<Aeroporto> aeroportos);
+    void onRefreshListaAeroportos(ArrayList<Aeroporto> origens, ArrayList<Aeroporto> destinos);
 }
