@@ -519,6 +519,12 @@ public class SingletonGestorSkySync {
 
     //region Bilhetes-Detalhe
 
+
+
+
+    //               PERGUNTAR O PORQUE DESTE METODO?? ///////////////
+
+
     // GET .../api/bilhetes/meu-bilhete?id=11&access-token=...
     // igual ao getPerfilAPI: a resposta é um JsonObject (um só bilhete)
     public void getDetalheBilheteAPI(final int id, final Context context, final DetalheBilheteListener listener) {
