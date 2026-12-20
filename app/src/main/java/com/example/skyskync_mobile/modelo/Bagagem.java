@@ -10,12 +10,14 @@ public class Bagagem {
     //Provavelmente não vai ser usado o bilhete_id
     //Set preco -> vai ser calculado pela API
 
-    public Bagagem(int id, int bilhete_id, int tipo_bagagem_id, double peso, double preco) {
+    public Bagagem(int id, int bilhete_id, int tipo_bagagem_id, String tipo, double peso, double preco) {
         this.id = id;
         this.bilhete_id = bilhete_id;
         this.tipo_bagagem_id = tipo_bagagem_id;
+        this.tipo = tipo;
         this.peso = peso;
         this.preco = preco;
+
     }
 
     public int getId() {

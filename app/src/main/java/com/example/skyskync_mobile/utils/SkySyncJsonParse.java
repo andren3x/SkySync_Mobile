@@ -149,7 +149,7 @@ public class SkySyncJsonParse {
                 double preco = bagagemJson.getDouble("preco");
 
                 // a ordem tem de ser a do construtor da Bagagem
-                Bagagem bagagem = new Bagagem(idBagagem, id, tipo_bagagem_id, peso, preco);
+                Bagagem bagagem = new Bagagem(idBagagem, id, tipo_bagagem_id, "Bagagem", peso, preco);
                 bilhete.getBagagens().add(bagagem);
             }
 
@@ -200,9 +200,10 @@ public class SkySyncJsonParse {
                     // a mala de mão pode vir sem peso/preço (null) -> optDouble devolve 0
                     double peso = bagagemJson.optDouble("peso", 0);
                     double preco = bagagemJson.optDouble("preco", 0);
+                    String tipo = bagagemJson.optString("tipo");
 
                     // a ordem tem de ser a do construtor da Bagagem
-                    Bagagem bagagem = new Bagagem(idBagagem, id, tipo_bagagem_id, peso, preco);
+                    Bagagem bagagem = new Bagagem(idBagagem, id, tipo_bagagem_id, tipo, peso, preco);
                     bagagem.setTipo(bagagemJson.optString("tipo", "Bagagem"));
                     bilhete.getBagagens().add(bagagem);
                 }

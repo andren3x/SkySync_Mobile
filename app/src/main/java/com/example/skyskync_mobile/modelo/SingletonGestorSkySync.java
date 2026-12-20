@@ -459,7 +459,7 @@ public class SingletonGestorSkySync {
                         // ligada ao id do bilhete que a API criou
                         TipoBagagem tipo = getTipoBagagem(tipoBagagemId);
                         if (tipo != null)
-                            adicionarBagagem(new Bagagem(0, bilhete.getId(), tipo.getId(),
+                            adicionarBagagem(new Bagagem(0, bilhete.getId(), tipo.getId(), tipo.getNome(),
                                     tipo.getPeso_maximo(), tipo.getPreco()));
 
                         // informar a CompraActivity
