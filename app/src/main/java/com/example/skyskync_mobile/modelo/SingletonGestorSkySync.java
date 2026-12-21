@@ -23,7 +23,6 @@ import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.listeners.PerfilListener;
 import com.example.skyskync_mobile.listeners.RegistoListener;
 import com.example.skyskync_mobile.listeners.BilheteListener;
-import com.example.skyskync_mobile.listeners.DetalheBilheteListener;
 import com.example.skyskync_mobile.listeners.TiposBagagemListener;
 import com.example.skyskync_mobile.utils.SkySyncJsonParse;
 
@@ -120,7 +119,6 @@ public class SingletonGestorSkySync {
         return null;
     }
 
-    // Próximas viagens: bilhetes ainda por usar (pago ou reservado)
     // Próximas viagens: bilhetes ativos (não cancelados nem utilizados) cujo voo ainda não partiu
     public ArrayList<Bilhete> getProximasViagens() {
         // data de agora no mesmo formato que vem da API: "2026-12-18 16:20:00"
@@ -130,28 +128,14 @@ public class SingletonGestorSkySync {
         for (Bilhete bilhete : bilhetes) {
             boolean ativo = !bilhete.getEstado().equals("utilizado") && !bilhete.getEstado().equals("cancelado");
             // as datas neste formato podem comparar-se como texto: maior = mais tarde
-            boolean futuro = bilhete.getData_partida().compareTo(agora) > 0;
+            boolean futuro = bilhete.getData_partida() != null
+                    && bilhete.getData_partida().compareTo(agora) > 0;
 
             if (ativo && futuro) {
                 lista.add(bilhete);
             }
         }
         return lista;
-    }
-    // Histórico de bilhetes: o contrário das próximas viagens
-    public ArrayList<Bilhete> getHistorico() {
-        ArrayList<Bilhete> lista = new ArrayList<>();
-        for (Bilhete bilhete : bilhetes) {
-            if (bilhete.getEstado().equals("utilizado") || bilhete.getEstado().equals("cancelado")) {
-                lista.add(bilhete);
-            }
-        }
-        return lista;
-    }
-
-    // NOVO: adiciona à lista o bilhete que a API criou (chamado no comprarBilheteAPI)
-    public void adicionarBilhete(Bilhete bilhete) {
-        bilhetes.add(bilhete);
     }
 
     // NOVO: procura um tipo de bagagem pelo id (igual ao getVoo)
