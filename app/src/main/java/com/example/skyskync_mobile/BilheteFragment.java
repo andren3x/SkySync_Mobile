@@ -1,26 +1,30 @@
 package com.example.skyskync_mobile;
 
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import com.example.skyskync_mobile.adaptadores.ListaBilhetesRecyclerAdaptador;
 import com.example.skyskync_mobile.adaptadores.ListaVoosRecyclerAdaptador;
 import com.example.skyskync_mobile.databinding.FragmentBilheteBinding;
 import com.example.skyskync_mobile.listeners.BilheteListener;
+import com.example.skyskync_mobile.listeners.EliminarHistoricoListener;
 import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 import com.example.skyskync_mobile.modelo.Voo;
 
 import java.util.ArrayList;
 
-public class BilheteFragment extends Fragment implements BilheteListener {
+public class BilheteFragment extends Fragment implements BilheteListener, EliminarHistoricoListener {
 
     private FragmentBilheteBinding binding;
     private ArrayList<Bilhete> proximosVoos;
@@ -44,10 +48,35 @@ public class BilheteFragment extends Fragment implements BilheteListener {
 
         // prepara as RecyclerViews (ainda vazias)
         configurarRecyclerView();
+        // botão "Apagar histórico": pede confirmação antes (igual ao remover livro da ficha 8)
+        binding.btnApagarHistorico.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+                builder.setTitle("Apagar histórico");
+                builder.setMessage("Vai apagar os bilhetes cancelados, utilizados e de voos que já partiram. Continuar?");
+                builder.setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        SingletonGestorSkySync.getInstance(requireContext())
+                                .eliminarHistoricoAPI(requireContext(), BilheteFragment.this);
+                    }
+                });
+                builder.setNegativeButton(android.R.string.no, null);
+                builder.show();
+            }
+        });
+
 
         return binding.getRoot();
     }
 
+    // a API apagou o histórico: voltar a pedir a lista
+    @Override
+    public void onHistoricoEliminado() {
+        Toast.makeText(requireContext(), "Histórico apagado", Toast.LENGTH_SHORT).show();
+        SingletonGestorSkySync.getInstance(requireContext()).getBilhetesAPI(requireContext(), this);
+    }
     // chamado sempre que o ecrã aparece: ao abrir e ao voltar do detalhe
     // pedido à API para obter os bilhetes do passageiro (GET .../api/bilhetes/meus)
     // a resposta chega no onRefreshListaBilhetes

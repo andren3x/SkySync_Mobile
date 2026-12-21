@@ -18,6 +18,7 @@ import com.example.skyskync_mobile.listeners.AeroportoListener;
 import com.example.skyskync_mobile.listeners.CancelarBilheteListener;
 import com.example.skyskync_mobile.listeners.CheckinListener;
 import com.example.skyskync_mobile.listeners.CompraListener;
+import com.example.skyskync_mobile.listeners.EliminarHistoricoListener;
 import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.listeners.PerfilListener;
 import com.example.skyskync_mobile.listeners.RegistoListener;
@@ -616,6 +617,32 @@ public class SingletonGestorSkySync {
                         }
                     }
                     Toast.makeText(context, erro, Toast.LENGTH_LONG).show();
+                }
+            });
+            volleyQueue.add(req);
+        }
+    }
+
+    // DELETE .../api/bilhetes/eliminar?access-token=...
+    // igual ao removerLivroAPI da ficha 8 (StringRequest com DELETE)
+    public void eliminarHistoricoAPI(final Context context, final EliminarHistoricoListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            StringRequest req = new StringRequest(Request.Method.DELETE,
+                    getEnderecoAPI(context) + "bilhetes/eliminar?access-token=" + getToken(context),
+                    new Response.Listener<String>() {
+                        @Override
+                        public void onResponse(String resposta) {
+                            // a API apagou: informar o fragmento
+                            if (listener != null)
+                                listener.onHistoricoEliminado();
+                        }
+                    }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError volleyError) {
+                    Toast.makeText(context, "Erro ao apagar o histórico", Toast.LENGTH_SHORT).show();
                 }
             });
             volleyQueue.add(req);

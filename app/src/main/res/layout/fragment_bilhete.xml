@@ -27,15 +27,30 @@
             android:nestedScrollingEnabled="false"
             tools:listitem="@layout/item_lista_bilhete" />
 
-        <!-- historico -->
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- histórico: título + botão para apagar -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="8dp"
-            android:text="HISTÓRICO"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="HISTÓRICO"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnApagarHistorico"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Apagar histórico"
+                android:textColor="@color/azul_escuro" />
+        </LinearLayout>
         <!-- Lista 2: histórico -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvHistorico"
