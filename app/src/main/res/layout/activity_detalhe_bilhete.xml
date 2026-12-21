@@ -188,8 +188,7 @@
             android:layout_weight="1"
             android:text="Cancelar bilhete"
             android:textColor="@color/azul_escuro"
-            app:strokeColor="@color/azul_escuro"
-            android:onClick="cancelarBilhete"/>
+            app:strokeColor="@color/azul_escuro" />
 
         <Button
             android:id="@+id/btnVerCheckin"
@@ -197,7 +196,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:backgroundTint="@color/azul_escuro"
-            android:text="Ver check-in"
+            android:text="Fazer check-in"
             android:textColor="@color/branco" />
     </LinearLayout>
 
