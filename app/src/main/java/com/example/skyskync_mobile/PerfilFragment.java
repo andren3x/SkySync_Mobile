@@ -1,5 +1,6 @@
 package com.example.skyskync_mobile;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -35,6 +36,13 @@ public class PerfilFragment extends Fragment implements PerfilListener {
             @Override
             public void onClick(View v) {
                 guardarAlteracoes();
+            }
+        });
+
+        binding.btnApagar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                SingletonGestorSkySync.getInstance(requireContext()).apagarPerfilAPI(requireContext(), PerfilFragment.this);
             }
         });
 
@@ -86,7 +94,16 @@ public class PerfilFragment extends Fragment implements PerfilListener {
             // nos Spinners escolhe-se a opção com o mesmo texto
             selecionarSpinner(binding.spTipoDocumento, passageiro.getTipo_documento());
             selecionarSpinner(binding.spNacionalidade, passageiro.getNacionalidade());
+
         }
+    }
+
+    // NOVO: chamado pelo Singleton quando a conta é apagada
+    @Override
+    public void onApagarPerfil() {
+        Intent intent = new Intent(requireContext(), LoginActivity.class);
+        startActivity(intent);
+        requireActivity().finish();
     }
 
     // percorre as opções do Spinner e seleciona a que tem o valor que veio da API
@@ -98,4 +115,6 @@ public class PerfilFragment extends Fragment implements PerfilListener {
             }
         }
     }
+
+
 }

@@ -6,5 +6,6 @@ public interface PerfilListener {
 
 
     void onRefreshPerfil(Passageiro passageiro, String username);
+    void onApagarPerfil();
 
 }
