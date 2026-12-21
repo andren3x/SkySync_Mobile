@@ -159,9 +159,6 @@ public class CompraActivity extends AppCompatActivity implements TiposBagagemLis
     @Override
     public void onCompraConcluida(Bilhete bilhete) {
         Toast.makeText(this, "Bilhete " + bilhete.getNumero_bilhete() + " comprado", Toast.LENGTH_SHORT).show();
-
-        // define-se Result OK e termina-se a Activity (volta ao detalhe do voo)
-        setResult(RESULT_OK);
         finish();
     }
 }
