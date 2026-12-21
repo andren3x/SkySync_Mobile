@@ -1,6 +1,10 @@
 package com.example.skyskync_mobile;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -8,16 +12,18 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.skyskync_mobile.databinding.ActivityDetalheBilheteBinding;
+import com.example.skyskync_mobile.listeners.CancelarBilheteListener;
 import com.example.skyskync_mobile.modelo.Bagagem;
 import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 
-public class DetalheBilheteActivity extends AppCompatActivity {
+public class DetalheBilheteActivity extends AppCompatActivity implements CancelarBilheteListener {
 
     // chave do extra que o BilheteFragment envia no Intent
     public static final String DETALHEBILHETE = "DETALHEBILHETE";
 
     private ActivityDetalheBilheteBinding binding;
+    private Bilhete bilhete;     // atributo: o botão de cancelar precisa dele
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,11 +42,31 @@ public class DetalheBilheteActivity extends AppCompatActivity {
         int id = getIntent().getIntExtra(DETALHEBILHETE, 0);
 
         // vai buscar o bilhete à lista que o singleton já tem
-        Bilhete bilhete = SingletonGestorSkySync.getInstance(this).getBilhete(id);
+        // SEM "Bilhete" à frente: assim guarda no atributo e não numa variável nova
+        bilhete = SingletonGestorSkySync.getInstance(this).getBilhete(id);
         preencherBilhete(bilhete);
+
+        // botão "Cancelar bilhete": pede confirmação antes (igual ao remover livro da ficha 8)
+        binding.btnCancelarBilhete.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                AlertDialog.Builder builder = new AlertDialog.Builder(DetalheBilheteActivity.this);
+                builder.setTitle("Cancelar bilhete");
+                builder.setMessage("Tem a certeza que pretende cancelar este bilhete?");
+                builder.setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        // pedido à API; a resposta chega no onBilheteCancelado
+                        SingletonGestorSkySync.getInstance(DetalheBilheteActivity.this)
+                                .cancelarBilheteAPI(bilhete, DetalheBilheteActivity.this, DetalheBilheteActivity.this);
+                    }
+                });
+                builder.setNegativeButton(android.R.string.no, null);   // não faz nada
+                builder.show();
+            }
+        });
     }
 
-    
     // preenche o ecrã com os dados do bilhete
     private void preencherBilhete(Bilhete bilhete) {
         if (bilhete == null)
@@ -52,7 +78,6 @@ public class DetalheBilheteActivity extends AppCompatActivity {
 
         binding.tvRota.setText(bilhete.getAeroportoOrigem() + " → " + bilhete.getAeroportoDestino());
         binding.tvInfoVoo.setText(bilhete.getNumero_voo() + " · " + data + " · " + bilhete.getNumero_bilhete());
-
 
         // Porta (pode vir a null)
         if (bilhete.getPorta_embarque() != null)
@@ -68,9 +93,10 @@ public class DetalheBilheteActivity extends AppCompatActivity {
         binding.tvTotal.setText(String.format("%.2f €", bilhete.getPreco()));
 
         // etiqueta do estado
-        if (bilhete.getEstado().equals("cancelado"))
+        if (bilhete.getEstado().equals("cancelado")) {
             binding.tvEstadoCheckin.setText("Cancelado");
-        else if (bilhete.isCheck_in())
+            binding.btnCancelarBilhete.setEnabled(false);   // já está cancelado: botão desativado
+        } else if (bilhete.isCheck_in())
             binding.tvEstadoCheckin.setText("Check-in feito");
         else
             binding.tvEstadoCheckin.setText("Sem check-in");
@@ -83,5 +109,12 @@ public class DetalheBilheteActivity extends AppCompatActivity {
         if (textoBagagens.isEmpty())
             textoBagagens = "Sem bagagem";
         binding.tvMala.setText(textoBagagens.trim());
+    }
+
+    // a API cancelou o bilhete (chamado pelo singleton)
+    @Override
+    public void onBilheteCancelado() {
+        Toast.makeText(this, "Bilhete cancelado", Toast.LENGTH_SHORT).show();
+        finish();   // volta à lista "Os meus bilhetes"
     }
 }

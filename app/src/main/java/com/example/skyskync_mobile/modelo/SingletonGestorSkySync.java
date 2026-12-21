@@ -14,6 +14,7 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.JsonRequest;
 import com.android.volley.toolbox.Volley;
 import com.example.skyskync_mobile.listeners.AeroportoListener;
+import com.example.skyskync_mobile.listeners.CancelarBilheteListener;
 import com.example.skyskync_mobile.listeners.CompraListener;   // NOVO
 import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.listeners.PerfilListener;
@@ -510,6 +511,44 @@ public class SingletonGestorSkySync {
                 @Override
                 public void onErrorResponse(VolleyError volleyError) {
                     Toast.makeText(context, "Erro ao carregar bilhetes", Toast.LENGTH_SHORT).show();
+                }
+            });
+            volleyQueue.add(req);
+        }
+    }
+
+    // PUT .../api/bilhetes/{id}/cancelar?access-token=...   (sem body)
+    public void cancelarBilheteAPI(final Bilhete bilhete, final Context context, final CancelarBilheteListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            JsonObjectRequest req = new JsonObjectRequest(Request.Method.PUT,
+                    getEnderecoAPI(context) + "bilhetes/" + bilhete.getId() + "/cancelar?access-token=" + getToken(context),
+                    null, new Response.Listener<JSONObject>() {
+                @Override
+                public void onResponse(JSONObject jsonObject) {
+                    // a API cancelou: atualizar também o bilhete que está na lista do singleton
+                    bilhete.setEstado("cancelado");
+
+                    // informar a activity
+                    if (listener != null)
+                        listener.onBilheteCancelado();
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError volleyError) {
+                    // a API explica porquê (ex.: "O voo já partiu", "Este bilhete já se encontra cancelado")
+                    String erro = "Não foi possível cancelar o bilhete";
+                    if (volleyError.networkResponse != null && volleyError.networkResponse.data != null) {
+                        try {
+                            JSONObject erroJson = new JSONObject(new String(volleyError.networkResponse.data));
+                            erro = erroJson.optString("message", erro);
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    Toast.makeText(context, erro, Toast.LENGTH_LONG).show();
                 }
             });
             volleyQueue.add(req);
