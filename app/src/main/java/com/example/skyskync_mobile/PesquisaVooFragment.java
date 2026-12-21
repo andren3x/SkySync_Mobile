@@ -103,12 +103,21 @@ public class PesquisaVooFragment extends Fragment implements VooListener, Aeropo
     }
 
 
-    // lê a data e faz o pedido à API através do singleton
+    // lê os filtros e faz o pedido à API através do singleton
     private void pesquisarVoos() {
-        String data = binding.etData.getText().toString().trim();   // formato AAAA-MM-DD
+        String data = binding.etData.getText().toString().trim();
+
+        // id do aeroporto escolhido em cada dropdown, 0 - "Qualquer"
+        int origemId = 0;
+        if (binding.spOrigem.getSelectedItem() != null)
+            origemId = ((Aeroporto) binding.spOrigem.getSelectedItem()).getId();
+
+        int destinoId = 0;
+        if (binding.spDestino.getSelectedItem() != null)
+            destinoId = ((Aeroporto) binding.spDestino.getSelectedItem()).getId();
 
         SingletonGestorSkySync.getInstance(requireContext())
-                .pesquisarVoosAPI(data, requireContext(), this);
+                .pesquisarVoosAPI(origemId, destinoId, data, requireContext(), this);
     }
 
 
