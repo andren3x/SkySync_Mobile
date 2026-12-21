@@ -35,13 +35,12 @@ public class DetalheBilheteActivity extends AppCompatActivity {
         // id do bilhete clicado (enviado pelo BilheteFragment)
         int id = getIntent().getIntExtra(DETALHEBILHETE, 0);
 
-        // vai buscar o bilhete à lista que o singleton já tem (igual à ficha 8)
+        // vai buscar o bilhete à lista que o singleton já tem
         Bilhete bilhete = SingletonGestorSkySync.getInstance(this).getBilhete(id);
         preencherBilhete(bilhete);
     }
 
-    // preenche o ecrã com os dados do bilhete
-    // preenche o ecrã com os dados do bilhete
+    
     // preenche o ecrã com os dados do bilhete
     private void preencherBilhete(Bilhete bilhete) {
         if (bilhete == null)

@@ -498,7 +498,9 @@ public class SingletonGestorSkySync {
                     getEnderecoAPI(context) + "bilhetes/meus?access-token=" + getToken(context),
                     null, new Response.Listener<JSONArray>() {
                 @Override
-                public void onResponse(JSONArray jsonArray) {          // ← ERA: JSONObject jsonArray
+                public void onResponse(JSONArray jsonArray) {          //  ERA: JSONObject jsonArray
+
+                    // Guarda aqui
                     bilhetes = SkySyncJsonParse.parserJsonMeusBilhetes(jsonArray);
 
                     if (listener != null)
