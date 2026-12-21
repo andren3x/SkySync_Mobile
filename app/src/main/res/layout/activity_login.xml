@@ -89,26 +89,35 @@
         android:layout_marginTop="5dp"
         android:gravity="center">
 
+        <TextView
+            android:id="@+id/tv_semConta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tv_semConta" />
 
-    <TextView
-        android:id="@+id/tv_semConta"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/tv_semConta" />
-
-
-    <TextView
-        android:id="@+id/tv_link"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/tv_link"
-        android:textStyle="bold"
-        android:layout_marginStart="5dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:onClick="onClickRegistar" />
+        <TextView
+            android:id="@+id/tv_link"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tv_link"
+            android:textStyle="bold"
+            android:layout_marginStart="5dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:onClick="onClickRegistar" />
 
     </LinearLayout>
+
+
+    <Button
+        android:id="@+id/btnBilhetesOffline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:backgroundTint="@color/azul_escuro"
+        android:text="Ver bilhetes offline"
+        android:textColor="@color/branco"
+        android:visibility="gone"/>
 
     <View
         android:layout_width="match_parent"

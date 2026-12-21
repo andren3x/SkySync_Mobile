@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.skyskync_mobile.databinding.ActivityLoginBinding;
 import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
+import com.example.skyskync_mobile.utils.SkySyncJsonParse;
 
 public class LoginActivity extends AppCompatActivity implements LoginListener {   // (1)
 
@@ -46,11 +47,39 @@ public class LoginActivity extends AppCompatActivity implements LoginListener { 
                 startActivity(intent);
             }
         });
+
+
+        // botão "Ver bilhetes offline"
+        // sem internet → abre os bilhetes guardados no telemóvel
+        // com internet → pede para fazer login (os bilhetes atualizados estão no menu)
+        binding.btnBilhetesOffline.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (SkySyncJsonParse.isConnectionInternet(LoginActivity.this)) {
+                    Toast.makeText(LoginActivity.this, "Já tem internet. Por favor, faça login", Toast.LENGTH_SHORT).show();
+                    return;   // sai: não abre os bilhetes offline
+                }
+
+                Intent intent = new Intent(LoginActivity.this, MeusBilhetesOffline.class);
+                startActivity(intent);
+            }
+        });
     }
 
 
 
+
+
+
     public void onClickEntrar(View view) {
+
+        // Sem internet não dá para fazer login,
+        // mostra o botão para ver os bilhetes guardados no telemóvel
+        if (!SkySyncJsonParse.isConnectionInternet(this)) {
+            Toast.makeText(this, "Sem ligação", Toast.LENGTH_SHORT).show();
+            binding.btnBilhetesOffline.setVisibility(View.VISIBLE);
+            return;   // sai: não tenta fazer o login
+        }
 
         username = binding.etUsername.getText().toString();
         String password = binding.etPassword.getText().toString();
@@ -59,7 +88,7 @@ public class LoginActivity extends AppCompatActivity implements LoginListener { 
             binding.etPassword.setError("Password Incorreta");
             return;
         }
-        // pedido à API: é enviada a activity como listener => this         (3)
+        // pedido à API: é enviada a activity como listener => this
         // (o menu só abre quando a API responder, no onValidateLogin)
         // o primeiro this é o Context, e o segundo é o LoginListener
         SingletonGestorSkySync.getInstance(getApplicationContext()).loginAPI(username, password, this, this);

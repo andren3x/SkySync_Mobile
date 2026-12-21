@@ -2,11 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!--android:usesCleartextTraffic="true" para usarmos http-->
+    <!-- android:usesCleartextTraffic="true" para usarmos http -->
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -15,8 +14,8 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.SkySkync_Mobile">
+        android:theme="@style/Theme.SkySkync_Mobile"
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".LoginActivity"
             android:exported="true"
@@ -67,6 +66,13 @@
             android:parentActivityName=".LoginActivity"
             android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".MeusBilhetesOffline"
+            android:exported="false"
+            android:label="Os meus bilhetes"
+            android:parentActivityName=".LoginActivity"
+            android:theme="@style/Theme.SkySkync_Mobile.WithActionBar" />
     </application>
 
 </manifest>

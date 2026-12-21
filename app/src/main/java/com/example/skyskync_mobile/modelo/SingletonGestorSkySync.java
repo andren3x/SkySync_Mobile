@@ -43,6 +43,7 @@ public class SingletonGestorSkySync {
 
     private ArrayList<TipoBagagem> tipos;
 
+    private BilheteDBHelper bilhetesBD;     // BD local (offline)
 
     // static não deixa ser instanciado
     private static SingletonGestorSkySync instance;
@@ -70,6 +71,7 @@ public class SingletonGestorSkySync {
 
         tipos = new ArrayList<>();      // NOVO: começa vazia, é preenchida pelo getTiposBagagemAPI
 
+        bilhetesBD = new BilheteDBHelper(context);
 
     }
 
@@ -139,6 +141,23 @@ public class SingletonGestorSkySync {
 
     //endregion
 
+    // region Acesso BD Local
+
+    // para atualizar a BD local vou apagar todos os bilhetes
+    // depois guardar todos os que vieram da API
+    public void adicionarTodosBilhetesBD(ArrayList<Bilhete> listaBilhetes) {
+        bilhetesBD.removerTodosBilhetesBD();
+        for (Bilhete b : listaBilhetes)
+            bilhetesBD.adicionarBilheteBD(b);
+    }
+
+    // Faz o update da tabela Offline
+    public void editarBilheteBD(Bilhete b) {
+        bilhetesBD.editarBilheteBD(b);
+    }
+
+
+    //endregion
 
     //region Acesso API
 
@@ -495,23 +514,27 @@ public class SingletonGestorSkySync {
     //endregion
 
     //region Bilhetes
-
-    //region Bilhetes-Lista
-
     // GET .../api/bilhetes/meus?access-token=...
+    // igual ao getAllLivrosAPI da ficha 8: sem internet lê da BD local
     public void getBilhetesAPI(final Context context, final BilheteListener listener) {
         if (!SkySyncJsonParse.isConnectionInternet(context)) {
-            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+
+            // sem internet: os bilhetes vêm da BD local
+            // guardados na lista "bilhetes" para o detalhe (getBilhete) também funcionar
+            bilhetes = bilhetesBD.getTodosBilhetesBD();
+            if (listener != null)
+                listener.onRefreshListaBilhetes(new ArrayList<>(bilhetes));
         } else {
             JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,
                     getEnderecoAPI(context) + "bilhetes/meus?access-token=" + getToken(context),
                     null, new Response.Listener<JSONArray>() {
                 @Override
-                public void onResponse(JSONArray jsonArray) {          //  ERA: JSONObject jsonArray
-
-                    // Guarda aqui
+                public void onResponse(JSONArray jsonArray) {
                     bilhetes = SkySyncJsonParse.parserJsonMeusBilhetes(jsonArray);
+                    // guardar uma cópia na BD local (para quando não houver internet)
+                    adicionarTodosBilhetesBD(bilhetes);
 
+                    // listener pode ser null (quando é chamado logo a seguir ao login, só para guardar)
                     if (listener != null)
                         listener.onRefreshListaBilhetes(new ArrayList<>(bilhetes));
                 }
@@ -538,6 +561,7 @@ public class SingletonGestorSkySync {
                 public void onResponse(JSONObject jsonObject) {
                     // a API cancelou: atualizar também o bilhete que está na lista do singleton
                     bilhete.setEstado("cancelado");
+                    editarBilheteBD(bilhete);
 
                     // informar a activity
                     if (listener != null)
@@ -576,6 +600,7 @@ public class SingletonGestorSkySync {
                 public void onResponse(JSONObject jsonObject) {
                     // a API fez o check-in: atualizar também o bilhete que está na lista do singleton
                     bilhete.setCheck_in(true);
+                    editarBilheteBD(bilhete);
 
                     // informar a activity
                     if (listener != null)
@@ -686,7 +711,7 @@ public class SingletonGestorSkySync {
         }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError volleyError) {
-                // se falhar, a app já terminou a sessão no telemóvel na mesma
+                // se falhar, a sessão já foi terminada no telemóvel na mesma
             }
         });
         volleyQueue.add(req);

@@ -27,6 +27,7 @@ public class MenuMainActivity extends AppCompatActivity {
     private ActivityMenuMainBinding binding;
     public final static String USERNAME = "USERNAME";
 
+
     public static final String TOKEN = "TOKEN";
 
     @Override
@@ -46,6 +47,12 @@ public class MenuMainActivity extends AppCompatActivity {
 
         carregarToolbar();
         carregarCabecalho();
+        // acabou de fazer login (o username vem no Intent da LoginActivity):
+        // descarrega os bilhetes e guarda-os na BD local, para estarem disponíveis sem internet
+        if (getIntent().getStringExtra(USERNAME) != null) {
+            SingletonGestorSkySync.getInstance(this).getBilhetesAPI(this, null);
+        }
+
         configurarMenuConvidado();
 
         // Ao abrir a app, mostra logo a pesquisa de voos
@@ -59,7 +66,6 @@ public class MenuMainActivity extends AppCompatActivity {
             }
         });
     }
-
 
 
     private void carregarToolbar() {
@@ -149,9 +155,9 @@ public class MenuMainActivity extends AppCompatActivity {
 
 
 
-    // avisa a API, limpa a shared e a BD local e volta ao login
+    // avisa a API, limpa a sessão e a BD local e volta ao login
     private void terminarSessao() {
-        // 1º avisar a API (tem de ser ANTES de apagar o token, porque o pedido usa-o)
+        // 1º avisar a API (ANTES de apagar o token, porque o pedido usa-o)
         SingletonGestorSkySync.getInstance(this).logoutAPI(this);
 
         // 2º apagar os dados da sessão (o IP do servidor fica guardado)
@@ -160,9 +166,6 @@ public class MenuMainActivity extends AppCompatActivity {
         editor.remove(TOKEN);
         editor.remove(USERNAME);
         editor.apply();
-
-        // 3º apagar os bilhetes guardados na BD local (offline)
-        // SingletonGestorSkySync.getInstance(this).limparBilhetesBD();
 
         Intent intent = new Intent(this, LoginActivity.class);
         startActivity(intent);

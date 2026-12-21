@@ -45,10 +45,11 @@
 
             <Button
                 android:id="@+id/btnApagarHistorico"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Apagar histórico"
+                android:textSize="14sp"
                 android:textColor="@color/azul_escuro" />
         </LinearLayout>
         <!-- Lista 2: histórico -->

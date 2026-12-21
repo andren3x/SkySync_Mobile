@@ -72,6 +72,7 @@ public class BilheteFragment extends Fragment implements BilheteListener, Elimin
     // a API apagou o histórico: voltar a pedir a lista
     @Override
     public void onHistoricoEliminado() {
+        if (!isAdded()) return;
         Toast.makeText(requireContext(), "Histórico apagado", Toast.LENGTH_SHORT).show();
         SingletonGestorSkySync.getInstance(requireContext()).getBilhetesAPI(requireContext(), this);
     }
@@ -121,6 +122,7 @@ public class BilheteFragment extends Fragment implements BilheteListener, Elimin
     // a API respondeu: os bilhetes já estão guardados no singleton
     @Override
     public void onRefreshListaBilhetes(ArrayList<Bilhete> bilhetes) {
+        if (!isAdded()) return;
         // próximas viagens: só os ativos que ainda não aconteceram (o singleton filtra)
         adaptadorProximas.atualizarLista(SingletonGestorSkySync.getInstance(requireContext()).getProximasViagens());
         // histórico: todos os bilhetes do passageiro
