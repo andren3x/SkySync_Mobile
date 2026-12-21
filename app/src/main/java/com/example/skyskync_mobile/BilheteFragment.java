@@ -25,10 +25,8 @@ public class BilheteFragment extends Fragment implements BilheteListener {
     private FragmentBilheteBinding binding;
     private ArrayList<Bilhete> proximosVoos;
     private ArrayList<Bilhete> meusBilhetes;
-    private ArrayList<Bilhete> bilhetes;
     private ListaBilhetesRecyclerAdaptador adaptadorMeusBilhetes;
     private ListaBilhetesRecyclerAdaptador adaptadorProximas;
-    private ListaBilhetesRecyclerAdaptador adaptadorHistorico;
     private ListaBilhetesRecyclerAdaptador.OnBilheteClickListener listener; // o mesmo listener serve para as duas listas
 
 

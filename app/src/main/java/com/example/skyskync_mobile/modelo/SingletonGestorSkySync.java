@@ -11,14 +11,13 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.JsonRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.example.skyskync_mobile.MenuMainActivity;
 import com.example.skyskync_mobile.listeners.AeroportoListener;
 import com.example.skyskync_mobile.listeners.CancelarBilheteListener;
 import com.example.skyskync_mobile.listeners.CheckinListener;
-import com.example.skyskync_mobile.listeners.CompraListener;   // NOVO
+import com.example.skyskync_mobile.listeners.CompraListener;
 import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.listeners.PerfilListener;
 import com.example.skyskync_mobile.listeners.RegistoListener;
