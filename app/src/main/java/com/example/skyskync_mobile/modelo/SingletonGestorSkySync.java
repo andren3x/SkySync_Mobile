@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.widget.Toast;
 
-import com.android.volley.DefaultRetryPolicy;
+
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -43,7 +43,6 @@ public class SingletonGestorSkySync {
 
     private ArrayList<TipoBagagem> tipos;
 
-    private ArrayList<Bagagem> bagagens;   // NOVO: malas compradas (cada uma ligada a um bilhete)
 
     // static não deixa ser instanciado
     private static SingletonGestorSkySync instance;
@@ -70,7 +69,7 @@ public class SingletonGestorSkySync {
         bilhetes = new ArrayList<>();
 
         tipos = new ArrayList<>();      // NOVO: começa vazia, é preenchida pelo getTiposBagagemAPI
-        bagagens = new ArrayList<>();   // NOVO: começa vazia, só tem malas depois de uma compra
+
 
     }
 
@@ -136,21 +135,6 @@ public class SingletonGestorSkySync {
             }
         }
         return lista;
-    }
-
-    // NOVO: procura um tipo de bagagem pelo id (igual ao getVoo)
-    public TipoBagagem getTipoBagagem(int id) {
-        for (TipoBagagem tipo : tipos) {
-            if (tipo.getId() == id) {
-                return tipo;
-            }
-        }
-        return null;
-    }
-
-    // NOVO: adiciona a mala comprada à lista (chamado no comprarBilheteAPI)
-    public void adicionarBagagem(Bagagem bagagem) {
-        bagagens.add(bagagem);
     }
 
     //endregion
@@ -488,12 +472,6 @@ public class SingletonGestorSkySync {
                         // a lista é carregada completa da API quando se abre "Os meus bilhetes" (onResume)
                         Bilhete bilhete = SkySyncJsonParse.parserJsonBilhete(jsonObject.toString());
 
-                        // guarda também a bagagem do tipo escolhido (também a de mão),
-                        // ligada ao id do bilhete que a API criou
-                        TipoBagagem tipo = getTipoBagagem(tipoBagagemId);
-                        if (tipo != null)
-                            adicionarBagagem(new Bagagem(0, bilhete.getId(), tipo.getId(), tipo.getNome(),
-                                    tipo.getPeso_maximo(), tipo.getPreco()));
 
                         // informar a CompraActivity
                         if (listener != null)

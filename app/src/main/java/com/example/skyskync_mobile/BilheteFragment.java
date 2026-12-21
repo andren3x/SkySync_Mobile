@@ -14,13 +14,11 @@ import android.view.ViewGroup;
 import android.widget.Toast;
 
 import com.example.skyskync_mobile.adaptadores.ListaBilhetesRecyclerAdaptador;
-import com.example.skyskync_mobile.adaptadores.ListaVoosRecyclerAdaptador;
 import com.example.skyskync_mobile.databinding.FragmentBilheteBinding;
 import com.example.skyskync_mobile.listeners.BilheteListener;
 import com.example.skyskync_mobile.listeners.EliminarHistoricoListener;
 import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
-import com.example.skyskync_mobile.modelo.Voo;
 
 import java.util.ArrayList;
 
@@ -105,10 +103,6 @@ public class BilheteFragment extends Fragment implements BilheteListener, Elimin
             }
         };
 
-
-        // liga o adaptador à RecyclerView
-
-
         // inicializar os adaptadores com a lista e o listener
         // o listener porque o adaptador precisa de saber a quem avisar, que é o fragment
         adaptadorProximas = new ListaBilhetesRecyclerAdaptador(proximosVoos, listener);
@@ -125,8 +119,6 @@ public class BilheteFragment extends Fragment implements BilheteListener, Elimin
 
 
     // a API respondeu: os bilhetes já estão guardados no singleton
-    // (igual ao onRefreshListaLivros da ficha 8)
-
     @Override
     public void onRefreshListaBilhetes(ArrayList<Bilhete> bilhetes) {
         // próximas viagens: só os ativos que ainda não aconteceram (o singleton filtra)

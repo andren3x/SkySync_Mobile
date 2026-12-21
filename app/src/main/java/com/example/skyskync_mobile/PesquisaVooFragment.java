@@ -3,18 +3,13 @@ package com.example.skyskync_mobile;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
-
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.DatePicker;
-import android.widget.Toast;
-
-
 import com.example.skyskync_mobile.adaptadores.ListaVoosRecyclerAdaptador;
 import com.example.skyskync_mobile.databinding.FragmentPesquisaVooBinding;
 import com.example.skyskync_mobile.listeners.AeroportoListener;
@@ -22,7 +17,6 @@ import com.example.skyskync_mobile.listeners.VooListener;
 import com.example.skyskync_mobile.modelo.Aeroporto;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 import com.example.skyskync_mobile.modelo.Voo;
-
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Locale;

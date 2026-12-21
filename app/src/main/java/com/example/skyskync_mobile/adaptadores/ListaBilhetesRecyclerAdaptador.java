@@ -9,8 +9,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.skyskync_mobile.databinding.ItemListaBilheteBinding;
 import com.example.skyskync_mobile.modelo.Bilhete;
-import com.example.skyskync_mobile.modelo.Voo;
-
 import java.util.ArrayList;
 
 

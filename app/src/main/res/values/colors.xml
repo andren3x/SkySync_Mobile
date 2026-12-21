@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
+
     <color name="white">#FFFFFFFF</color>
 
     <!-- Cores SkySync (do logo) -->
     <color name="azul_escuro">#171D2A</color>
-    <color name="blue">#171D2A</color>
-    <color name="azul_medio">#2C3A55</color>
+
     <color name="azul_claro">#E6E9F0</color>
     <color name="perola">#F0F2F5</color>
     <color name="branco">#FFFFFF</color>
