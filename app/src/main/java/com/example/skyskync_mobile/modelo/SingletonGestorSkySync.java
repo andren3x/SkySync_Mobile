@@ -398,7 +398,6 @@ public class SingletonGestorSkySync {
     //region tipos-bagagem
 
     // GET .../api/tipo-bagagems   (público, sem token)
-    // igual ao getAllLivrosAPI da ficha 8: a resposta é um JsonArray
     public void getTiposBagagemAPI(final Context context, final TiposBagagemListener listener) {
         // primeiro ver se temos internet
         if (!SkySyncJsonParse.isConnectionInternet(context)) {
@@ -437,11 +436,7 @@ public class SingletonGestorSkySync {
     //region Bilhete-Compra
 
     // POST .../api/bilhetes/comprar?access-token=...   body: { "voo_id": 3, "tipo_bagagem_id": 2 }
-    // igual ao adicionarLivroAPI da ficha 8
-    // POST .../api/bilhetes/comprar?access-token=...   body: { "voo_id": 3, "tipo_bagagem_id": 2 }
-    // igual ao adicionarLivroAPI da ficha 8
-    // POST .../api/bilhetes/comprar?access-token=...   body: { "voo_id": 3, "tipo_bagagem_id": 2 }
-    // igual ao adicionarLivroAPI da ficha 8
+
     public void comprarBilheteAPI(final int vooId, final int tipoBagagemId,
                                   final Context context, final CompraListener listener) {
         // primeiro ver se temos internet
@@ -499,7 +494,6 @@ public class SingletonGestorSkySync {
     //region Bilhetes-Lista
 
     // GET .../api/bilhetes/meus?access-token=...
-    // igual ao getAllLivrosAPI da ficha 8: a resposta é um JsonArray
     public void getBilhetesAPI(final Context context, final BilheteListener listener) {
         if (!SkySyncJsonParse.isConnectionInternet(context)) {
             Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
