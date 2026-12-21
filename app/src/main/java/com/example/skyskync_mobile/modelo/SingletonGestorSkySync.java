@@ -15,6 +15,7 @@ import com.android.volley.toolbox.JsonRequest;
 import com.android.volley.toolbox.Volley;
 import com.example.skyskync_mobile.listeners.AeroportoListener;
 import com.example.skyskync_mobile.listeners.CancelarBilheteListener;
+import com.example.skyskync_mobile.listeners.CheckinListener;
 import com.example.skyskync_mobile.listeners.CompraListener;   // NOVO
 import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.listeners.PerfilListener;
@@ -439,6 +440,8 @@ public class SingletonGestorSkySync {
     // igual ao adicionarLivroAPI da ficha 8
     // POST .../api/bilhetes/comprar?access-token=...   body: { "voo_id": 3, "tipo_bagagem_id": 2 }
     // igual ao adicionarLivroAPI da ficha 8
+    // POST .../api/bilhetes/comprar?access-token=...   body: { "voo_id": 3, "tipo_bagagem_id": 2 }
+    // igual ao adicionarLivroAPI da ficha 8
     public void comprarBilheteAPI(final int vooId, final int tipoBagagemId,
                                   final Context context, final CompraListener listener) {
         // primeiro ver se temos internet
@@ -459,8 +462,9 @@ public class SingletonGestorSkySync {
                     @Override
                     public void onResponse(JSONObject jsonObject) {
                         // a API devolve o bilhete criado na BD (com id, número e total calculados por ela)
+                        // NÃO se junta à lista "bilhetes": vem sem os dados do voo (data a null)
+                        // a lista é carregada completa da API quando se abre "Os meus bilhetes" (onResume)
                         Bilhete bilhete = SkySyncJsonParse.parserJsonBilhete(jsonObject.toString());
-                        adicionarBilhete(bilhete);
 
                         // guarda também a bagagem do tipo escolhido (também a de mão),
                         // ligada ao id do bilhete que a API criou
@@ -488,7 +492,6 @@ public class SingletonGestorSkySync {
             }
         }
     }
-
     //endregion
 
     //region Bilhetes
@@ -561,6 +564,43 @@ public class SingletonGestorSkySync {
         }
     }
 
+    // PUT .../api/bilhetes/{id}/checkin?access-token=...   (sem body)
+    public void checkinBilheteAPI(final Bilhete bilhete, final Context context, final CheckinListener listener) {
+        // primeiro ver se temos internet
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+            JsonObjectRequest req = new JsonObjectRequest(Request.Method.PUT,
+                    getEnderecoAPI(context) + "bilhetes/" + bilhete.getId() + "/checkin?access-token=" + getToken(context),
+                    null, new Response.Listener<JSONObject>() {
+                @Override
+                public void onResponse(JSONObject jsonObject) {
+                    // a API fez o check-in: atualizar também o bilhete que está na lista do singleton
+                    bilhete.setCheck_in(true);
+
+                    // informar a activity
+                    if (listener != null)
+                        listener.onCheckinFeito();
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError volleyError) {
+                    // a API explica porquê (ex.: "O check-in não está disponível")
+                    String erro = "Não foi possível fazer o check-in";
+                    if (volleyError.networkResponse != null && volleyError.networkResponse.data != null) {
+                        try {
+                            JSONObject erroJson = new JSONObject(new String(volleyError.networkResponse.data));
+                            erro = erroJson.optString("message", erro);
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    Toast.makeText(context, erro, Toast.LENGTH_LONG).show();
+                }
+            });
+            volleyQueue.add(req);
+        }
+    }
 
     //endregion
 

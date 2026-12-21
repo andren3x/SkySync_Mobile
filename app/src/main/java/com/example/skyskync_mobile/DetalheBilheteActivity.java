@@ -13,11 +13,12 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.skyskync_mobile.databinding.ActivityDetalheBilheteBinding;
 import com.example.skyskync_mobile.listeners.CancelarBilheteListener;
+import com.example.skyskync_mobile.listeners.CheckinListener;
 import com.example.skyskync_mobile.modelo.Bagagem;
 import com.example.skyskync_mobile.modelo.Bilhete;
 import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 
-public class DetalheBilheteActivity extends AppCompatActivity implements CancelarBilheteListener {
+public class DetalheBilheteActivity extends AppCompatActivity implements CancelarBilheteListener, CheckinListener {
 
     // chave do extra que o BilheteFragment envia no Intent
     public static final String DETALHEBILHETE = "DETALHEBILHETE";
@@ -65,6 +66,16 @@ public class DetalheBilheteActivity extends AppCompatActivity implements Cancela
                 builder.show();
             }
         });
+
+        // botão "Fazer check-in"
+        binding.btnVerCheckin.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // pedido à API; a resposta chega no onCheckinFeito
+                SingletonGestorSkySync.getInstance(DetalheBilheteActivity.this)
+                        .checkinBilheteAPI(bilhete, DetalheBilheteActivity.this, DetalheBilheteActivity.this);
+            }
+        });
     }
 
     // preenche o ecrã com os dados do bilhete
@@ -92,14 +103,17 @@ public class DetalheBilheteActivity extends AppCompatActivity implements Cancela
         // Total
         binding.tvTotal.setText(String.format("%.2f €", bilhete.getPreco()));
 
-        // etiqueta do estado
+        // etiqueta do estado + botões
         if (bilhete.getEstado().equals("cancelado")) {
             binding.tvEstadoCheckin.setText("Cancelado");
-            binding.btnCancelarBilhete.setEnabled(false);   // já está cancelado: botão desativado
-        } else if (bilhete.isCheck_in())
+            binding.btnCancelarBilhete.setEnabled(false);   // já cancelado
+            binding.btnVerCheckin.setEnabled(false);        // não pode fazer check-in
+        } else if (bilhete.isCheck_in()) {
             binding.tvEstadoCheckin.setText("Check-in feito");
-        else
+            binding.btnVerCheckin.setEnabled(false);        // check-in já feito
+        } else {
             binding.tvEstadoCheckin.setText("Sem check-in");
+        }
 
         // bagagens: uma linha por mala
         String textoBagagens = "";
@@ -116,5 +130,13 @@ public class DetalheBilheteActivity extends AppCompatActivity implements Cancela
     public void onBilheteCancelado() {
         Toast.makeText(this, "Bilhete cancelado", Toast.LENGTH_SHORT).show();
         finish();   // volta à lista "Os meus bilhetes"
+    }
+
+    // a API fez o check-in (chamado pelo singleton)
+    @Override
+    public void onCheckinFeito() {
+        Toast.makeText(this, "Check-in feito", Toast.LENGTH_SHORT).show();
+        // volta a preencher o ecrã: a etiqueta passa a "Check-in feito" e o botão fica desativado
+        preencherBilhete(bilhete);
     }
 }
