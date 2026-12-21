@@ -19,6 +19,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import com.example.skyskync_mobile.databinding.ActivityMenuMainBinding;
 import com.example.skyskync_mobile.databinding.NavHeaderMainBinding;
+import com.example.skyskync_mobile.modelo.SingletonGestorSkySync;
 import com.google.android.material.navigation.NavigationView;
 
 public class MenuMainActivity extends AppCompatActivity {
@@ -148,21 +149,25 @@ public class MenuMainActivity extends AppCompatActivity {
 
 
 
-    // limpa a shared e volta ao login
-    // shared preferences: os dados nao se perdem, ficheiro pequeno que fica guardado no telemovel, dentro da pasta da app,
-    //guarda dados simples (chave->valor)
+    // avisa a API, limpa a shared e a BD local e volta ao login
     private void terminarSessao() {
-        //se o ficheiro nao existir é criado, private diz que a app pode ler o ficheiro
+        // 1º avisar a API (tem de ser ANTES de apagar o token, porque o pedido usa-o)
+        SingletonGestorSkySync.getInstance(this).logoutAPI(this);
+
+        // 2º apagar os dados da sessão (o IP do servidor fica guardado)
         SharedPreferences shared = getSharedPreferences("DADOS_USER", Context.MODE_PRIVATE);
-        SharedPreferences.Editor editor = shared.edit(); // ler
-        editor.clear(); // apaga
-        editor.apply(); // escreve
+        SharedPreferences.Editor editor = shared.edit();
+        editor.remove(TOKEN);
+        editor.remove(USERNAME);
+        editor.apply();
+
+        // 3º apagar os bilhetes guardados na BD local (offline)
+        // SingletonGestorSkySync.getInstance(this).limparBilhetesBD();
 
         Intent intent = new Intent(this, LoginActivity.class);
         startActivity(intent);
         finish();
     }
-
     // se não há token guardado, é um convidado:
     // esconde o Perfil e os Bilhetes (precisam de login) e o Logout passa a "Iniciar sessão"
     private void configurarMenuConvidado() {

@@ -669,5 +669,27 @@ public class SingletonGestorSkySync {
         }
     }
 
+    // POST .../api/users/logout?access-token=...   (sem body)
+    // a API gera um token novo => o token antigo deixa de funcionar
+    public void logoutAPI(final Context context) {
+        // sem internet não dá para avisar a API: o logout é feito só no telemóvel
+        if (!SkySyncJsonParse.isConnectionInternet(context))
+            return;
+
+        JsonObjectRequest req = new JsonObjectRequest(Request.Method.POST,
+                getEnderecoAPI(context) + "users/logout?access-token=" + getToken(context),
+                null, new Response.Listener<JSONObject>() {
+            @Override
+            public void onResponse(JSONObject jsonObject) {
+                // nada a fazer: a app já voltou ao login
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError volleyError) {
+                // se falhar, a app já terminou a sessão no telemóvel na mesma
+            }
+        });
+        volleyQueue.add(req);
+    }
     //endregion
 }
