@@ -12,7 +12,9 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.JsonRequest;
+import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
+import com.example.skyskync_mobile.MenuMainActivity;
 import com.example.skyskync_mobile.listeners.AeroportoListener;
 import com.example.skyskync_mobile.listeners.CancelarBilheteListener;
 import com.example.skyskync_mobile.listeners.CheckinListener;
@@ -347,6 +349,47 @@ public class SingletonGestorSkySync {
             } catch (JSONException e) {
                 throw new RuntimeException(e);
             }
+        }
+    }
+
+    // DELETE .../api/users/apagar?access-token=...
+    public void apagarPerfilAPI(final Context context, final PerfilListener listener)  {
+
+        //Verifica a conexão antes de realizar o pedido
+        if (!SkySyncJsonParse.isConnectionInternet(context)) {
+            Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
+        } else {
+
+            //Constrói o pedido HTTP: met. DELETE + url com o token
+            StringRequest req = new StringRequest(Request.Method.DELETE,
+                    getEnderecoAPI(context) + "users/apagar?access-token=" + getToken(context),
+                    new Response.Listener<String>() {
+                        @Override
+                        public void onResponse(String s) {
+
+                            // primeiro a conta é desativada na API:
+                            //remove o token guardado no telemóvel, porque deixou de ser válido
+
+                            SharedPreferences shared = context.getSharedPreferences("DADOS_USER", Context.MODE_PRIVATE);
+                            SharedPreferences.Editor editor = shared.edit();
+                            editor.remove(MenuMainActivity.TOKEN);
+                            editor.apply();
+
+                            Toast.makeText(context, "Conta apagada", Toast.LENGTH_SHORT).show();
+
+                            // informar o fragmento, que depois volta a abrir o login
+                            if (listener != null)
+                                listener.onApagarPerfil();
+                        }
+                    }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError volleyError) {
+                    Toast.makeText(context, "Erro ao apagar a conta", Toast.LENGTH_SHORT).show();
+                }
+            });
+
+            //Só aqui é enviado
+            volleyQueue.add(req);
         }
     }
 
