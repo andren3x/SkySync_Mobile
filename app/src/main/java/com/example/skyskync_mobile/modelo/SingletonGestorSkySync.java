@@ -351,17 +351,23 @@ public class SingletonGestorSkySync {
 
 
     // GET .../api/voos/pesquisar?dataPartida=2026-12-20
-    public void pesquisarVoosAPI(final String dataPartida, final Context context, final VooListener listener) {
+    public void pesquisarVoosAPI(final int origemId, final int destinoId, final String dataPartida,
+                                 final Context context, final VooListener listener) {
 
         // ver se temos internet
         if (!SkySyncJsonParse.isConnectionInternet(context)) {
             Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
         } else {
-            // montar o endereço do pedido
-            String url = getEnderecoAPI(context) + "voos/pesquisar";
-            // só acrescenta a data se o utilizador a escreveu
+            // montar o endereço só com os filtros escolhidos, id 0 ou data vazia -> sem filtro
+            String url = getEnderecoAPI(context) + "voos/pesquisar?";
+
+            if (origemId > 0)
+                url += "origem=" + origemId + "&";
+            if (destinoId > 0)
+                url += "destino=" + destinoId + "&";
             if (!dataPartida.isEmpty())
-                url += "?dataPartida=" + dataPartida;
+                url += "dataPartida=" + dataPartida;
+
 
             // efetuar o pedido http, a resposta é uma lista, GET
             JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null, new Response.Listener<JSONArray>() {
