@@ -18,7 +18,7 @@
     <string name="tv_SkySync">SkySync</string>
     <string name="tv_semConta">Ainda não tens conta?</string>
     <string name="tv_link">Criar Conta</string>
-    <string name="tv_email">Email</string>
+    <string name="tv_username">Username</string>
     <string name="tv_password">Password</string>
     <string name="origem">Origem</string>
     <string name="data">Data</string>

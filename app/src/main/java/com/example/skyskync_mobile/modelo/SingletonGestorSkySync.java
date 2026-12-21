@@ -16,6 +16,7 @@ import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.example.skyskync_mobile.MenuMainActivity;
 import com.example.skyskync_mobile.listeners.AeroportoListener;
+import com.example.skyskync_mobile.listeners.CancelarBilheteListener;
 import com.example.skyskync_mobile.listeners.CompraListener;   // NOVO
 import com.example.skyskync_mobile.listeners.LoginListener;
 import com.example.skyskync_mobile.listeners.PerfilListener;
@@ -104,6 +105,15 @@ public class SingletonGestorSkySync {
         for (Voo voo : voos) {
             if (voo.getId() == id) {
                 return voo;
+            }
+        }
+        return null;
+    }
+    // procura um bilhete pelo id (igual ao getVoo / getLivro da ficha 8)
+    public Bilhete getBilhete(int id) {
+        for (Bilhete bilhete : bilhetes) {
+            if (bilhete.getId() == id) {
+                return bilhete;
             }
         }
         return null;
@@ -385,17 +395,23 @@ public class SingletonGestorSkySync {
 
 
     // GET .../api/voos/pesquisar?dataPartida=2026-12-20
-    public void pesquisarVoosAPI(final String dataPartida, final Context context, final VooListener listener) {
+    public void pesquisarVoosAPI(final int origemId, final int destinoId, final String dataPartida,
+                                 final Context context, final VooListener listener) {
 
         // ver se temos internet
         if (!SkySyncJsonParse.isConnectionInternet(context)) {
             Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
         } else {
-            // montar o endereço do pedido
-            String url = getEnderecoAPI(context) + "voos/pesquisar";
-            // só acrescenta a data se o utilizador a escreveu
+            // montar o endereço só com os filtros escolhidos, id 0 ou data vazia -> sem filtro
+            String url = getEnderecoAPI(context) + "voos/pesquisar?";
+
+            if (origemId > 0)
+                url += "origem=" + origemId + "&";
+            if (destinoId > 0)
+                url += "destino=" + destinoId + "&";
             if (!dataPartida.isEmpty())
-                url += "?dataPartida=" + dataPartida;
+                url += "dataPartida=" + dataPartida;
+
 
             // efetuar o pedido http, a resposta é uma lista, GET
             JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null, new Response.Listener<JSONArray>() {
@@ -493,7 +509,7 @@ public class SingletonGestorSkySync {
                         // ligada ao id do bilhete que a API criou
                         TipoBagagem tipo = getTipoBagagem(tipoBagagemId);
                         if (tipo != null)
-                            adicionarBagagem(new Bagagem(0, bilhete.getId(), tipo.getId(),
+                            adicionarBagagem(new Bagagem(0, bilhete.getId(), tipo.getId(), tipo.getNome(),
                                     tipo.getPeso_maximo(), tipo.getPreco()));
 
                         // informar a CompraActivity
@@ -532,7 +548,9 @@ public class SingletonGestorSkySync {
                     getEnderecoAPI(context) + "bilhetes/meus?access-token=" + getToken(context),
                     null, new Response.Listener<JSONArray>() {
                 @Override
-                public void onResponse(JSONArray jsonArray) {          // ← ERA: JSONObject jsonArray
+                public void onResponse(JSONArray jsonArray) {          //  ERA: JSONObject jsonArray
+
+                    // Guarda aqui
                     bilhetes = SkySyncJsonParse.parserJsonMeusBilhetes(jsonArray);
 
                     if (listener != null)
@@ -548,41 +566,44 @@ public class SingletonGestorSkySync {
         }
     }
 
-
-    //endregion
-
-    //region Bilhetes-Detalhe
-
-    // GET .../api/bilhetes/meu-bilhete?id=11&access-token=...
-    // igual ao getPerfilAPI: a resposta é um JsonObject (um só bilhete)
-    public void getDetalheBilheteAPI(final int id, final Context context, final DetalheBilheteListener listener) {
+    // PUT .../api/bilhetes/{id}/cancelar?access-token=...   (sem body)
+    public void cancelarBilheteAPI(final Bilhete bilhete, final Context context, final CancelarBilheteListener listener) {
         // primeiro ver se temos internet
         if (!SkySyncJsonParse.isConnectionInternet(context)) {
             Toast.makeText(context, "Sem ligação", Toast.LENGTH_SHORT).show();
         } else {
-            JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET,
-                    getEnderecoAPI(context) + "bilhetes/meu-bilhete?id=" + id + "&access-token=" + getToken(context),
+            JsonObjectRequest req = new JsonObjectRequest(Request.Method.PUT,
+                    getEnderecoAPI(context) + "bilhetes/" + bilhete.getId() + "/cancelar?access-token=" + getToken(context),
                     null, new Response.Listener<JSONObject>() {
                 @Override
                 public void onResponse(JSONObject jsonObject) {
-                    // converte o JsonObject num objeto Bilhete
-                    Bilhete bilhete = SkySyncJsonParse.parserJsonDetalheBilhete(jsonObject.toString());
+                    // a API cancelou: atualizar também o bilhete que está na lista do singleton
+                    bilhete.setEstado("cancelado");
 
-                    // a activity que se registou como listener preenche o ecrã
+                    // informar a activity
                     if (listener != null)
-                        listener.onRefreshDetalheBilhete(bilhete);
+                        listener.onBilheteCancelado();
                 }
             }, new Response.ErrorListener() {
                 @Override
                 public void onErrorResponse(VolleyError volleyError) {
-                    Toast.makeText(context, "Erro ao carregar o bilhete", Toast.LENGTH_SHORT).show();
+                    // a API explica porquê (ex.: "O voo já partiu", "Este bilhete já se encontra cancelado")
+                    String erro = "Não foi possível cancelar o bilhete";
+                    if (volleyError.networkResponse != null && volleyError.networkResponse.data != null) {
+                        try {
+                            JSONObject erroJson = new JSONObject(new String(volleyError.networkResponse.data));
+                            erro = erroJson.optString("message", erro);
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    Toast.makeText(context, erro, Toast.LENGTH_LONG).show();
                 }
             });
             volleyQueue.add(req);
         }
     }
 
-    //endregion
 
     //endregion
 

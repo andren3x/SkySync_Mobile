@@ -45,7 +45,7 @@ public class PartidasChegadasFragment extends Fragment implements VooListener {
         // é enviado o fragmento como listener => this
         // como não recebemos logo resposta (pedido assíncrono), não faz sentido configurar a recycler aqui
         // (igual ao getAllLivrosAPI da ficha 8)
-        SingletonGestorSkySync.getInstance(requireContext()).pesquisarVoosAPI("", requireContext(), this);
+        SingletonGestorSkySync.getInstance(requireContext()).pesquisarVoosAPI(0, 0,"", requireContext(), this);
 
         configurarBotoes();
         return binding.getRoot();

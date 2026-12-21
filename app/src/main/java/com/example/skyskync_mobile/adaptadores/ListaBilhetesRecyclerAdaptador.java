@@ -99,7 +99,7 @@ public class ListaBilhetesRecyclerAdaptador extends RecyclerView.Adapter<ListaBi
 
             binding.tvEstadoBilhete.setText(bilhete.getEstado());
 
-            binding.tvDetalhesVoo.setText(bilhete.getNumero_voo() + bilhete.getData_partida() + bilhete.getPorta_embarque());
+            binding.tvDetalhesVoo.setText(bilhete.getNumero_voo() + "   " + bilhete.getData_partida() + bilhete.getPorta_embarque());
 
 //            // estado do bilhete -> texto da etiqueta
 //            if (bilhete.getEstado().equals("cancelado")) {

@@ -44,15 +44,21 @@ public class BilheteFragment extends Fragment implements BilheteListener {
         // Pega em fragment_bilhete.xml e transforma-o numa View
         binding = FragmentBilheteBinding.inflate(inflater, container, false);
 
+        // prepara as RecyclerViews (ainda vazias)
         configurarRecyclerView();
-        // pedido à API para obter os bilhetes do passageiro (GET .../api/bilhetes/meus)
-        // é enviado o fragment como listener => this
-        // como a resposta não é imediata (pedido assíncrono), as RecyclerViews
-        // só são configuradas no onRefreshListaBilhetes
-        SingletonGestorSkySync.getInstance(requireContext()).getBilhetesAPI(requireContext(), this);
 
         return binding.getRoot();
     }
+
+    // chamado sempre que o ecrã aparece: ao abrir e ao voltar do detalhe
+    // pedido à API para obter os bilhetes do passageiro (GET .../api/bilhetes/meus)
+    // a resposta chega no onRefreshListaBilhetes
+    @Override
+    public void onResume() {
+        super.onResume();
+        SingletonGestorSkySync.getInstance(requireContext()).getBilhetesAPI(requireContext(), this);
+    }
+
 
     private void configurarRecyclerView() {
 
