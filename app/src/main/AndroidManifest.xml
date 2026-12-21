@@ -40,6 +40,7 @@
         <activity
             android:name=".DetalheVooActivity"
             android:exported="false"
+            android:launchMode="singleTop"
             android:parentActivityName=".MenuMainActivity"
             android:theme="@style/Theme.SkySkync_Mobile.WithActionBar"
             android:windowSoftInputMode="adjustResize" />
